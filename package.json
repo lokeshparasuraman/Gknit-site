@@ -1,0 +1,26 @@
+{
+  "name": "gknit-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GKNIT — Global Knowledge Network Info Technologies full-stack platform",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --stream -r dev",
+    "dev:api": "pnpm --filter @gknit/api dev",
+    "dev:web": "pnpm --filter @gknit/web dev",
+    "start:api": "pnpm --filter @gknit/api start",
+    "start:web": "pnpm --filter @gknit/web start",
+    "build": "pnpm --filter @gknit/shared build && pnpm --filter @gknit/database build && pnpm --filter @gknit/api build && pnpm --filter @gknit/web build",
+    "db:generate": "pnpm --filter @gknit/database db:generate",
+    "db:migrate": "pnpm --filter @gknit/database db:migrate",
+    "db:migrate:deploy": "pnpm --filter @gknit/database db:migrate:deploy",
+    "db:seed": "pnpm --filter @gknit/database db:seed",
+    "pm2:start": "pm2 start ecosystem.config.cjs",
+    "pm2:restart": "pm2 restart ecosystem.config.cjs --update-env",
+    "pm2:stop": "pm2 stop ecosystem.config.cjs",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
+  }
+}

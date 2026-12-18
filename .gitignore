@@ -1,0 +1,45 @@
+# ==============================================================================
+# GKNIT — Git Ignore Rules (Safe for Git Push & Cross-Platform Deploys)
+# ==============================================================================
+
+# Dependencies (never commit OS-specific native node_modules)
+node_modules/
+.pnpm-store/
+
+# Production & Dev Build Outputs
+dist/
+.next/
+.next-*/
+out/
+build/
+*.tsbuildinfo
+
+# Environment Files & Secrets (NEVER commit .env)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Database Dumps & Backups (keep schema.sql & migrations/ tracked)
+*-dump.sql
+*.dump
+*.sql.gz
+*.bak
+
+# Runtime Uploads & Logs
+uploads/
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Testing Artifacts
+coverage/
+playwright-report/
+test-results/
+
+# OS & Editor Noise
+.DS_Store
+Thumbs.db
+*.tmp
