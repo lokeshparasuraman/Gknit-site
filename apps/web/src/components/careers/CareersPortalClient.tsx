@@ -264,6 +264,11 @@ export function CareersPortalClient({ initialRoles }: CareersPortalClientProps) 
       return;
     }
 
+    if (!resumeFile) {
+      setResumeError('Please attach your resume (PDF, DOC, or DOCX) to submit your application.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const formData = new FormData();
@@ -763,8 +768,8 @@ export function CareersPortalClient({ initialRoles }: CareersPortalClientProps) 
                     {/* Cross-Device Resume Upload (Mobile & Desktop) */}
                     <div className="min-w-0">
                       <label htmlFor="career-resume-upload" className="block text-[12px] font-medium mb-1">
-                        Resume / CV{' '}
-                        <span className="font-normal text-[#86868b]">(PDF, DOC, DOCX · Max 5 MB)</span>
+                        Resume / CV <span className="text-red-600">*</span>{' '}
+                        <span className="font-normal text-[#86868b]">(Required · PDF, DOC, DOCX · Max 5 MB)</span>
                       </label>
 
                       <input

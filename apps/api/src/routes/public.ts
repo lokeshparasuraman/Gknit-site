@@ -501,7 +501,7 @@ export async function registerPublicRoutes(
       },
       schema: {
         tags: ['Public'],
-        summary: 'Submit a career role application with an optional resume upload (PDF, DOC, DOCX)',
+        summary: 'Submit a career role application with a required resume upload (PDF, DOC, DOCX)',
       },
     },
     async (request, reply) => {
@@ -572,6 +572,13 @@ export async function registerPublicRoutes(
         storagePath: string;
         publicUrl: string;
       } | null = null;
+
+      if (!resumeUpload) {
+        return reply.code(400).send({
+          error: 'ResumeRequired',
+          message: 'Please attach your resume (PDF, DOC, or DOCX) to submit your application.',
+        });
+      }
 
       if (resumeUpload) {
         if (resumeUpload.buffer.length > maxResumeLimit) {

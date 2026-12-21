@@ -1,4 +1,11 @@
-import type { CareerRole, EnterpriseIndustry } from './enterprise-data';
+import type {
+  CareerRole,
+  EnterpriseIndustry,
+  HeroSlideItem,
+  HomeSectionConfig,
+  InsightArticle,
+  NewsroomItem,
+} from './enterprise-data';
 
 export interface CompanySettingsDto {
   id: string;
@@ -148,5 +155,9 @@ export interface PublicBootstrapData {
   siteModules?: {
     careersRoles?: CareerRole[] | null;
     industries?: EnterpriseIndustry[] | null;
+    insights?: InsightArticle[] | null;
+    newsroom?: NewsroomItem[] | null;
+    heroSlides?: HeroSlideItem[] | null;
+    homeSections?: HomeSectionConfig[] | null;
   };
 }

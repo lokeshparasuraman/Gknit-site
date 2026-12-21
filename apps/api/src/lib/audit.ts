@@ -11,9 +11,11 @@ export interface AuditEntryInput {
   request?: FastifyRequest;
 }
 
-export async function recordAuditLog(prisma: PrismaClient, entry: AuditEntryInput): Promise<void> {
-  try {
-    await prisma.auditLog.create({
+export function recordAuditLog(prisma: PrismaClient, entry: AuditEntryInput): Promise<void> {
+  // Execute audit logging asynchronously so admin saves return immediately
+  // without waiting for an extra remote PostgreSQL round-trip.
+  void prisma.auditLog
+    .create({
       data: {
         actorUserId: entry.actorUserId ?? null,
         action: entry.action,
@@ -27,8 +29,10 @@ export async function recordAuditLog(prisma: PrismaClient, entry: AuditEntryInpu
             ? entry.request.headers['user-agent'].slice(0, 300)
             : null,
       },
+    })
+    .catch((err: unknown) => {
+      entry.request?.log.error({ err }, 'Failed to record audit log');
     });
-  } catch (err) {
-    entry.request?.log.error({ err }, 'Failed to record audit log');
-  }
+
+  return Promise.resolve();
 }

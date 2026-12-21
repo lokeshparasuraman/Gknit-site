@@ -105,7 +105,8 @@ export function SiteFooter({ company, categories, socialLinks, industries }: Sit
     links: [
       { label: 'Contact Us', href: '/contact' },
       { label: 'Careers', href: '/careers' },
-      { label: 'Newsroom & Webinars', href: '/newsroom' },
+      { label: 'Newsroom', href: '/newsroom' },
+      { label: 'Official Letterpad', href: '/letterpad' },
       { label: 'Digital Readiness Tool', href: '/#readiness-assessment' },
     ],
   };
@@ -117,14 +118,13 @@ export function SiteFooter({ company, categories, socialLinks, industries }: Sit
       { label: 'About GKNIT', href: '/about' },
       { label: 'India Delivery Hub', href: '/about#mission' },
       { label: 'Client Success Stories', href: '/#case-studies' },
-      { label: 'Live Platform Demos', href: '/#experience-lab' },
       { label: 'Start a Project', href: '/contact?intent=start-project' },
     ],
   };
 
   const solutionsAndInnovation: FooterSectionGroup = {
     id: 'solutions-innovation',
-    title: 'Solutions and innovation',
+    title: 'Solutions',
     links: [
       ...categories.map((cat) => ({
         label: cat.name,
@@ -178,65 +178,59 @@ export function SiteFooter({ company, categories, socialLinks, industries }: Sit
 
   return (
     <footer className="relative bg-[#000048] text-white">
-      <div className="mx-auto max-w-[1220px] px-6 sm:px-8 pt-14 sm:pt-16 pb-10">
-        {/* Desktop & Tablet 4-Column Cognizant Architecture */}
-        <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-12 gap-y-12 gap-x-8">
+      <div className="mx-auto max-w-[1220px] px-6 sm:px-8 pt-10 sm:pt-12 pb-8">
+        {/* Desktop & Tablet Compact Balanced 5-Column Layout */}
+        <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-12 gap-y-8 gap-x-6 items-start">
           {/* Column 1: GKNIT Brand Mark & HQ Summary */}
-          <div className="lg:col-span-3 flex flex-col justify-between gap-6">
-            <div>
-              <a
-                href="/"
-                aria-label="Reload GKNIT Home"
-                onClick={handleLogoReload}
-                className="inline-flex items-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#26efe9]"
-              >
-                <GknitLogo variant="dark" size="lg" />
-              </a>
+          <div className="sm:col-span-2 lg:col-span-4 pr-4">
+            <a
+              href="/"
+              aria-label="Reload GKNIT Home"
+              onClick={handleLogoReload}
+              className="inline-flex items-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#26efe9]"
+            >
+              <GknitLogo variant="dark" size="md" />
+            </a>
 
-              {locationLine && (
-                <p className="mt-5 max-w-[240px] text-[12px] leading-[1.6] text-white/60">
-                  {locationLine}
-                </p>
+            {locationLine && (
+              <p className="mt-3.5 max-w-[280px] text-[12px] leading-[1.55] text-white/60">
+                {locationLine}
+              </p>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-white/75">
+              {company.primaryPhone && (
+                <a
+                  href={`tel:${company.primaryPhone.replace(/\s+/g, '')}`}
+                  className="hover:text-[#26efe9] transition-colors"
+                >
+                  {company.primaryPhone}
+                </a>
               )}
-
-              <div className="mt-3 space-y-1 text-[12px] text-white/70">
-                {company.primaryPhone && (
-                  <p>
-                    <a
-                      href={`tel:${company.primaryPhone.replace(/\s+/g, '')}`}
-                      className="hover:text-[#26efe9] transition-colors"
-                    >
-                      {company.primaryPhone}
-                    </a>
-                  </p>
-                )}
-                {company.email && (
-                  <p>
-                    <a
-                      href={`mailto:${company.email}`}
-                      className="hover:text-[#26efe9] transition-colors"
-                    >
-                      {company.email}
-                    </a>
-                  </p>
-                )}
-              </div>
+              {company.email && (
+                <a
+                  href={`mailto:${company.email}`}
+                  className="hover:text-[#26efe9] transition-colors"
+                >
+                  {company.email}
+                </a>
+              )}
             </div>
           </div>
 
-          {/* Column 2: What we do + Resources stacked */}
-          <div className="lg:col-span-3 space-y-10">
-            <div>
-              <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-white mb-4">
-                {whatWeDo.title}
+          {/* Columns 2–5: Equal-height side-by-side link groups */}
+          {[whatWeDo, solutionsAndInnovation, resources, whoWeAre].map((group) => (
+            <div key={group.id} className="lg:col-span-2">
+              <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-white mb-3">
+                {group.title}
               </h2>
-              <ul className="space-y-2.5 text-[13.5px] text-white/80">
-                {whatWeDo.links.map((item) => (
+              <ul className="space-y-2 text-[12.5px] text-white/75">
+                {group.links.map((item) => (
                   <li key={`${item.href}-${item.label}`}>
                     <Link
                       href={item.href}
                       prefetch={true}
-                      className="hover:text-[#26efe9] transition-colors"
+                      className="hover:text-[#26efe9] transition-colors leading-snug"
                     >
                       {item.label}
                     </Link>
@@ -244,66 +238,7 @@ export function SiteFooter({ company, categories, socialLinks, industries }: Sit
                 ))}
               </ul>
             </div>
-
-            <div>
-              <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-white mb-4">
-                {resources.title}
-              </h2>
-              <ul className="space-y-2.5 text-[13.5px] text-white/80">
-                {resources.links.map((item) => (
-                  <li key={`${item.href}-${item.label}`}>
-                    <Link
-                      href={item.href}
-                      prefetch={true}
-                      className="hover:text-[#26efe9] transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Column 3: Who we are */}
-          <div className="lg:col-span-3">
-            <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-white mb-4">
-              {whoWeAre.title}
-            </h2>
-            <ul className="space-y-2.5 text-[13.5px] text-white/80">
-              {whoWeAre.links.map((item) => (
-                <li key={`${item.href}-${item.label}`}>
-                  <Link
-                    href={item.href}
-                    prefetch={true}
-                    className="hover:text-[#26efe9] transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Solutions and innovation (Live DB Categories) */}
-          <div className="lg:col-span-3">
-            <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-white mb-4">
-              {solutionsAndInnovation.title}
-            </h2>
-            <ul className="space-y-2.5 text-[13.5px] text-white/80">
-              {solutionsAndInnovation.links.map((item) => (
-                <li key={`${item.href}-${item.label}`}>
-                  <Link
-                    href={item.href}
-                    prefetch={true}
-                    className="hover:text-[#26efe9] transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          ))}
         </div>
 
         {/* Mobile Brand + Collapsible Accordions */}

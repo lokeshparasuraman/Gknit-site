@@ -5,27 +5,34 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
-import { ENTERPRISE_INSIGHTS } from '@/lib/enterprise-data';
+import { ENTERPRISE_INSIGHTS, type InsightArticle } from '@/lib/enterprise-data';
 import { AppleButton } from '@/components/ui/AppleButton';
 import { DigitalReadinessAssessment } from '@/components/interactive/DigitalReadinessAssessment';
 
-const CATEGORIES = ['All', 'AI & Automation', 'Cloud Voice', 'Digital Commerce', 'CRM Strategy'] as const;
+interface InsightsHubClientProps {
+  initialArticles?: InsightArticle[];
+}
 
-export function InsightsHubClient() {
+export function InsightsHubClient({ initialArticles }: InsightsHubClientProps) {
+  const articles = initialArticles ?? ENTERPRISE_INSIGHTS;
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'All';
-  const validInitial = CATEGORIES.includes(initialCategory as (typeof CATEGORIES)[number])
-    ? initialCategory
-    : 'All';
+
+  const CATEGORIES = useMemo(
+    () => ['All', ...Array.from(new Set(articles.map((a) => a.category)))],
+    [articles]
+  );
+
+  const validInitial = CATEGORIES.includes(initialCategory) ? initialCategory : 'All';
 
   const [selectedCategory, setSelectedCategory] = useState<string>(validInitial);
   const [query, setQuery] = useState('');
 
-  const featuredArticle = ENTERPRISE_INSIGHTS[0];
+  const featuredArticle = articles.find((a) => a.featured) ?? articles[0];
 
   const filteredArticles = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return ENTERPRISE_INSIGHTS.filter((art) => {
+    return articles.filter((art) => {
       const matchesCategory = selectedCategory === 'All' || art.category === selectedCategory;
       const matchesQuery =
         q.length === 0 ||
@@ -35,7 +42,7 @@ export function InsightsHubClient() {
         art.type.toLowerCase().includes(q);
       return matchesCategory && matchesQuery;
     });
-  }, [selectedCategory, query]);
+  }, [articles, selectedCategory, query]);
 
   return (
     <div className="bg-white text-[#1d1d1f]">

@@ -77,6 +77,8 @@ export const leadFilterSchema = paginationQuerySchema.extend({
   assignedToId: z.string().uuid().optional(),
   priority: z.enum(['low', 'medium', 'high', 'urgent']).optional(),
   serviceId: z.string().uuid().optional(),
+  source: z.string().trim().max(60).optional(),
+  excludeSource: z.string().trim().max(60).optional(),
 });
 
 // Services & Categories

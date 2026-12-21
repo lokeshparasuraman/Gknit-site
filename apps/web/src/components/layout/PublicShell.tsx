@@ -18,6 +18,8 @@ export function PublicShell({ bootstrap, children }: PublicShellProps) {
         categories={bootstrap.serviceCategories}
         industries={bootstrap.siteModules?.industries ?? undefined}
         careerRoles={bootstrap.siteModules?.careersRoles ?? undefined}
+        insights={bootstrap.siteModules?.insights ?? undefined}
+        newsroom={bootstrap.siteModules?.newsroom ?? undefined}
       />
       <main className="flex-1 flex flex-col min-h-[calc(100dvh-44px)] pt-12 lg:pt-11">
         <PageTransition>{children}</PageTransition>

@@ -13,6 +13,7 @@ import {
   FileText,
   Image as ImageIcon,
   LogOut,
+  Newspaper,
   Settings,
   Shield,
   Users,
@@ -23,6 +24,7 @@ import { OverviewTab } from './OverviewTab';
 import { LeadsTab } from './LeadsTab';
 import { ServicesTab } from './ServicesTab';
 import { CareersIndustriesTab } from './CareersIndustriesTab';
+import { InsightsNewsroomTab } from './InsightsNewsroomTab';
 import { CmsTab } from './CmsTab';
 import { SettingsTab } from './SettingsTab';
 import { ContentTab } from './ContentTab';
@@ -39,18 +41,30 @@ interface AuthMeResponse {
   };
 }
 
-type TabKey = 'overview' | 'leads' | 'services' | 'careers' | 'cms' | 'settings' | 'content' | 'security';
+type TabKey =
+  | 'overview'
+  | 'leads'
+  | 'services'
+  | 'careers'
+  | 'insights'
+  | 'cms'
+  | 'settings'
+  | 'content'
+  | 'security';
 
 const TAB_DESCRIPTIONS: Record<TabKey, string> = {
   overview: 'Live PostgreSQL metrics, inquiry velocity, and platform health.',
-  leads: 'Manage incoming inquiries, statuses, priorities, and follow-up notes.',
+  leads: 'Manage business client inquiries, statuses, priorities, and follow-up notes.',
   services: 'Add, edit, or delete GKNIT solution pillars, services, features, and images.',
-  careers: 'Add, edit, or delete open career roles and industry verticals live without touching code.',
+  careers: 'Manage open roles, review job applicants & resumes, and edit industries live.',
+  insights: 'Publish, edit, or delete Insights articles and Newsroom announcements live.',
   cms: 'Edit public website pages, headlines, and sections with instant live sync.',
   content: 'Manage uploaded media assets, testimonials, and published stories.',
   settings: 'Update office address, contact numbers, business hours, and social links.',
   security: 'Manage administrator accounts, roles, permissions, and audit history.',
 };
+
+const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function AdminWorkspace() {
   const router = useRouter();
@@ -125,6 +139,39 @@ export function AdminWorkspace() {
     };
   }, [mobileMenuOpen]);
 
+  const handlePortalClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    const btn = target?.closest('button:not(:disabled), a[role="button"], a[class*="rounded-full"]') as HTMLElement | null;
+    if (!btn) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    // Subtle Apple-style rebound animation
+    btn.removeAttribute('data-apple-pop');
+    void btn.offsetWidth;
+    btn.setAttribute('data-apple-pop', 'true');
+    window.setTimeout(() => {
+      btn.removeAttribute('data-apple-pop');
+    }, 440);
+
+    // Soft specular press halo anchored at click position
+    const rect = btn.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const size = Math.max(rect.width, rect.height, 44);
+    const pulse = document.createElement('span');
+    pulse.className = 'apple-click-pulse';
+    pulse.style.width = `${size}px`;
+    pulse.style.height = `${size}px`;
+    pulse.style.left = `${e.clientX ? e.clientX - rect.left : rect.width / 2}px`;
+    pulse.style.top = `${e.clientY ? e.clientY - rect.top : rect.height / 2}px`;
+    pulse.setAttribute('aria-hidden', 'true');
+    btn.appendChild(pulse);
+    window.setTimeout(() => {
+      pulse.remove();
+    }, 520);
+  };
+
   async function handleLogout() {
     setMobileMenuOpen(false);
     try {
@@ -139,10 +186,22 @@ export function AdminWorkspace() {
   if (checkingAuth || !user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#f4f6f9]">
-        <GknitLogo variant="light" size="md" />
-        <p className="text-[14px] text-[#6e6e73] tracking-[-0.01em]">
-          Opening GKNIT Console...
-        </p>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.45, ease: APPLE_EASE }}
+          className="flex flex-col items-center gap-3"
+        >
+          <motion.div
+            animate={{ opacity: [0.75, 1, 0.75] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <GknitLogo variant="light" size="md" />
+          </motion.div>
+          <p className="text-[14px] text-[#6e6e73] tracking-[-0.01em]">
+            Opening GKNIT Console...
+          </p>
+        </motion.div>
       </div>
     );
   }
@@ -157,31 +216,36 @@ export function AdminWorkspace() {
     icon: typeof BarChart3;
     perm: string;
   }> = [
-    { key: 'overview', label: 'Overview', shortLabel: 'Overview', icon: BarChart3, perm: 'dashboard:read' },
-    { key: 'leads', label: 'Leads & Inquiries', shortLabel: 'Leads', icon: Users, perm: 'leads:read' },
-    { key: 'services', label: 'Services', shortLabel: 'Services', icon: Briefcase, perm: 'services:read' },
+    { key: 'overview', label: 'Dashboard Overview', shortLabel: 'Overview', icon: BarChart3, perm: 'dashboard:read' },
+    { key: 'leads', label: 'Client Inquiries', shortLabel: 'Leads', icon: Users, perm: 'leads:read' },
+    { key: 'services', label: 'Services Catalog', shortLabel: 'Services', icon: Briefcase, perm: 'services:read' },
     { key: 'careers', label: 'Careers & Industries', shortLabel: 'Careers', icon: Building2, perm: 'pages:read' },
-    { key: 'cms', label: 'Website CMS', shortLabel: 'CMS', icon: FileText, perm: 'pages:read' },
-    { key: 'content', label: 'Media & Content', shortLabel: 'Media', icon: ImageIcon, perm: 'pages:read' },
-    { key: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings, perm: 'settings:read' },
-    { key: 'security', label: 'Users & Audit', shortLabel: 'Security', icon: Shield, perm: 'users:read' },
+    { key: 'insights', label: 'Insights & Newsroom', shortLabel: 'News & Blog', icon: Newspaper, perm: 'pages:read' },
+    { key: 'cms', label: 'Website Pages & Sections', shortLabel: 'Pages', icon: FileText, perm: 'pages:read' },
+    { key: 'content', label: 'Media Library', shortLabel: 'Media', icon: ImageIcon, perm: 'pages:read' },
+    { key: 'settings', label: 'Site Settings', shortLabel: 'Settings', icon: Settings, perm: 'settings:read' },
+    { key: 'security', label: 'Team & Audit Logs', shortLabel: 'Access', icon: Shield, perm: 'users:read' },
   ];
   const navItems = allNavItems.filter((item) => hasPerm(item.perm));
   const activeItem = navItems.find((n) => n.key === activeTab) ?? navItems[0];
 
   return (
-    <div className="min-h-screen flex flex-col bg-cognizant-hex-slate text-[#1d1d1f]">
+    <div
+      data-admin-portal="true"
+      onClickCapture={handlePortalClickCapture}
+      className="min-h-screen flex flex-col bg-[#f5f5f7] text-[#1d1d1f]"
+    >
       {/* Apple.com-Inspired Translucent Single-Row Admin Navbar (48px mobile / 44px desktop) */}
       <header
         className={`fixed top-0 inset-x-0 z-70 h-12 lg:h-11 transition-colors duration-300 border-b ${
           mobileMenuOpen
-            ? 'bg-[#fbfbfd] text-[#1d1d1f] border-black/8'
-            : 'bg-[#fbfbfd]/88 text-[#1d1d1f] border-black/8 backdrop-blur-xl'
+            ? 'bg-white text-[#1d1d1f] border-[#d2d2d7]/80'
+            : 'bg-white/85 text-[#1d1d1f] border-[#d2d2d7]/70 backdrop-blur-xl shadow-[0_1px_0_rgba(0,0,0,0.03)]'
         }`}
       >
         <nav
           aria-label="Admin Navigation"
-          className="mx-auto flex h-full max-w-[1160px] items-center justify-between px-4 sm:px-6"
+          className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 2xl:px-10"
         >
           {/* Left: Compact GKNIT Brand */}
           <motion.div
@@ -206,8 +270,8 @@ export function AdminWorkspace() {
             </span>
           </motion.div>
 
-          {/* Desktop Center: Pure Apple.com 12px Text Navigation */}
-          <ul className="hidden lg:flex items-center justify-center gap-6 xl:gap-7 h-full">
+          {/* Desktop Center: Crystal-Clear Apple.com Navigation (scales cleanly laptop → PC → TV) */}
+          <ul className="hidden lg:flex items-center justify-center gap-4 xl:gap-6 2xl:gap-8 h-full min-w-0">
             {navItems.map((item) => {
               const active = activeTab === item.key;
 
@@ -217,7 +281,8 @@ export function AdminWorkspace() {
                     type="button"
                     onClick={() => selectTab(item.key)}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative h-full inline-flex items-center px-0.5 text-[12px] tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4] rounded-sm ${
+                    title={item.label}
+                    className={`relative h-full inline-flex items-center px-1 text-[12px] xl:text-[12.5px] 2xl:text-[13.5px] tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4] rounded-sm ${
                       active
                         ? 'font-semibold text-[#1d1d1f]'
                         : 'font-normal text-[#1d1d1f]/75 hover:text-[#1d1d1f]'
@@ -227,8 +292,8 @@ export function AdminWorkspace() {
                     {active && (
                       <motion.span
                         layoutId="admin-nav-active-underline"
-                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#000048]"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.8 }}
+                        className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#0071e3]"
                       />
                     )}
                   </button>
@@ -249,14 +314,17 @@ export function AdminWorkspace() {
                 <ExternalLink className="h-3 w-3 opacity-70" />
               </Link>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ duration: 0.16, ease: APPLE_EASE }}
                 onClick={() => void handleLogout()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1d1d1f] px-3 py-1 text-[11.5px] font-medium text-white hover:bg-[#000048] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1d1d1f] px-3 py-1 text-[11.5px] font-medium text-white hover:bg-[#0071e3] transition-colors"
               >
                 <LogOut className="h-3 w-3" />
                 <span>Sign Out</span>
-              </button>
+              </motion.button>
             </div>
 
             <motion.div
@@ -319,11 +387,17 @@ export function AdminWorkspace() {
           >
             <div className="mx-auto max-w-[640px] px-7 sm:px-10 pt-6 pb-16">
               <ul className="space-y-1">
-                {navItems.map((item) => {
+                {navItems.map((item, idx) => {
                   const active = activeTab === item.key;
 
                   return (
-                    <li key={item.key}>
+                    <motion.li
+                      key={item.key}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.28, delay: idx * 0.03, ease: APPLE_EASE }}
+                    >
                       <button
                         type="button"
                         onClick={() => selectTab(item.key)}
@@ -338,7 +412,7 @@ export function AdminWorkspace() {
                         </span>
                         <ChevronRight className="h-5 w-5 shrink-0 stroke-[2] opacity-40 group-hover:opacity-90 group-hover:translate-x-0.5 transition-all" />
                       </button>
-                    </li>
+                    </motion.li>
                   );
                 })}
               </ul>
@@ -379,64 +453,63 @@ export function AdminWorkspace() {
         )}
       </AnimatePresence>
 
-      {/* Main Content Stage */}
-      <main className="flex-1 mx-auto w-full max-w-[1200px] px-4 sm:px-6 pt-18 lg:pt-17 pb-14">
-        <div className="mb-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0066cc]">
-              GKNIT Control Center · {user.fullName}
-            </p>
-            <h1 className="mt-1 text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[#1d1d1f] leading-tight">
-              {activeItem?.label || 'Overview'}
-            </h1>
-            <p className="mt-1 text-[14px] text-[#6e6e73]">
-              {TAB_DESCRIPTIONS[activeTab]}
-            </p>
-          </div>
+      {/* Main Content Stage (scales smoothly mobile → tablet → PC → TV) */}
+      <main className="flex-1 mx-auto w-full max-w-[1280px] 2xl:max-w-[1440px] px-4 sm:px-6 lg:px-8 pt-18 lg:pt-17 pb-14">
+        <div className="mb-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 min-h-[82px]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: APPLE_EASE }}
+            >
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0066cc]">
+                GKNIT Control Center · {user.fullName}
+              </p>
+              <h1 className="mt-1 text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[#1d1d1f] leading-tight">
+                {activeItem?.label || 'Overview'}
+              </h1>
+              <p className="mt-1 text-[14px] text-[#6e6e73]">
+                {TAB_DESCRIPTIONS[activeTab]}
+              </p>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* Keep visited tabs mounted for instant 0ms switching */}
+        {/* Keep visited tabs mounted for instant 0ms switching with crisp Apple.com transitions */}
         <div>
-          {mountedTabs.has('overview') && (
-            <div className={activeTab === 'overview' ? 'block' : 'hidden'}>
-              <OverviewTab onOpenLeads={() => selectTab('leads')} />
-            </div>
-          )}
-          {mountedTabs.has('leads') && (
-            <div className={activeTab === 'leads' ? 'block' : 'hidden'}>
-              <LeadsTab />
-            </div>
-          )}
-          {mountedTabs.has('services') && (
-            <div className={activeTab === 'services' ? 'block' : 'hidden'}>
-              <ServicesTab />
-            </div>
-          )}
-          {mountedTabs.has('careers') && (
-            <div className={activeTab === 'careers' ? 'block' : 'hidden'}>
-              <CareersIndustriesTab />
-            </div>
-          )}
-          {mountedTabs.has('cms') && (
-            <div className={activeTab === 'cms' ? 'block' : 'hidden'}>
-              <CmsTab />
-            </div>
-          )}
-          {mountedTabs.has('content') && (
-            <div className={activeTab === 'content' ? 'block' : 'hidden'}>
-              <ContentTab />
-            </div>
-          )}
-          {mountedTabs.has('settings') && (
-            <div className={activeTab === 'settings' ? 'block' : 'hidden'}>
-              <SettingsTab />
-            </div>
-          )}
-          {mountedTabs.has('security') && (
-            <div className={activeTab === 'security' ? 'block' : 'hidden'}>
-              <UsersAuditTab />
-            </div>
-          )}
+          {(
+            [
+              ['overview', <OverviewTab key="overview" onOpenLeads={() => selectTab('leads')} />],
+              ['leads', <LeadsTab key="leads" />],
+              ['services', <ServicesTab key="services" />],
+              ['careers', <CareersIndustriesTab key="careers" />],
+              ['insights', <InsightsNewsroomTab key="insights" />],
+              ['cms', <CmsTab key="cms" />],
+              ['content', <ContentTab key="content" />],
+              ['settings', <SettingsTab key="settings" />],
+              ['security', <UsersAuditTab key="security" />],
+            ] as Array<[TabKey, React.ReactNode]>
+          ).map(([tabKey, content]) => {
+            if (!mountedTabs.has(tabKey)) return null;
+            const isActive = activeTab === tabKey;
+            return (
+              <motion.div
+                key={tabKey}
+                initial={false}
+                animate={
+                  isActive
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 8, scale: 0.992 }
+                }
+                transition={{ duration: 0.32, ease: APPLE_EASE }}
+                className={isActive ? 'block will-change-transform' : 'hidden'}
+              >
+                {content}
+              </motion.div>
+            );
+          })}
         </div>
       </main>
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { BarChart3, Briefcase, FileText, Image as ImageIcon, Mail, Users } from 'lucide-react';
 import { adminFetch } from '@/lib/api';
 
@@ -59,17 +60,24 @@ export function OverviewTab({ onOpenLeads }: { onOpenLeads: () => void }) {
     { label: '30-Day Inquiries', value: data.summary.leadsLast30Days, sub: 'Live PostgreSQL records', icon: BarChart3 },
     { label: 'Active Services', value: data.summary.totalServices, sub: `Across ${data.summary.totalCategories} categories`, icon: Briefcase },
     { label: 'Newsletter Subscribers', value: data.summary.totalSubscribers, sub: 'Opted-in contacts', icon: Mail },
-    { label: 'CMS Pages', value: data.summary.totalPages, sub: 'Editable without code', icon: FileText },
+    { label: 'Website Pages', value: data.summary.totalPages, sub: 'Editable without code', icon: FileText },
     { label: 'Media Assets', value: data.summary.totalMedia, sub: 'Uploaded files', icon: ImageIcon },
   ];
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {kpis.map((kpi) => {
+        {kpis.map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
-            <div key={kpi.label} className="rounded-2xl border border-black/7 bg-white p-5">
+            <motion.div
+              key={kpi.label}
+              initial={{ opacity: 0, y: 14, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.38, delay: idx * 0.045, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -2 }}
+              className="rounded-2xl border border-black/7 bg-white p-5 transition-shadow hover:shadow-md"
+            >
               <div className="flex items-center justify-between">
                 <p className="text-[12px] font-medium text-[#6e6e73]">{kpi.label}</p>
                 <Icon className="h-4 w-4 text-[#0066cc]" />
@@ -78,7 +86,7 @@ export function OverviewTab({ onOpenLeads }: { onOpenLeads: () => void }) {
                 {kpi.value}
               </p>
               <p className="mt-1 text-[12px] text-[#86868b]">{kpi.sub}</p>
-            </div>
+            </motion.div>
           );
         })}
       </div>
@@ -95,12 +103,14 @@ export function OverviewTab({ onOpenLeads }: { onOpenLeads: () => void }) {
                   <span className="text-[#6e6e73] font-mono">{row.count}</span>
                 </div>
                 <div className="h-2 rounded-full bg-[#f4f6f9] overflow-hidden">
-                  <div
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${Math.round((row.count / maxStatus) * 100)}%` }}
+                    transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                     style={{
-                      width: `${Math.round((row.count / maxStatus) * 100)}%`,
                       backgroundColor: row.colorHex,
                     }}
-                    className="h-full rounded-full transition-all"
+                    className="h-full rounded-full"
                   />
                 </div>
               </div>

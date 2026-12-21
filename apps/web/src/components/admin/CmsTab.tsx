@@ -6,6 +6,8 @@ import { Check, ChevronDown, ExternalLink, Save } from 'lucide-react';
 import { adminFetch } from '@/lib/api';
 import type { PageDto, PageSectionDto } from '@/lib/types';
 import { AdminImagePicker } from './AdminImagePicker';
+import { HeroSlidesEditor } from './HeroSlidesEditor';
+import { HomeSectionsEditor } from './HomeSectionsEditor';
 
 function formatSectionLabel(sectionKey: string): string {
   const cleaned = sectionKey
@@ -46,12 +48,22 @@ export function CmsTab() {
   }, []);
 
   async function saveSection(sec: PageSectionDto, patch: Partial<PageSectionDto>) {
-    await adminFetch(`/api/v1/admin/page-sections/${sec.id}`, {
+    const res = await adminFetch<{ section: PageSectionDto }>(`/api/v1/admin/page-sections/${sec.id}`, {
       method: 'PATCH',
       body: JSON.stringify(patch),
     });
+    // Update local state directly instead of re-fetching all pages from PostgreSQL
+    setPages((prev) =>
+      prev.map((page) =>
+        page.id === sec.pageId
+          ? {
+              ...page,
+              sections: page.sections.map((s) => (s.id === sec.id ? { ...s, ...res.section } : s)),
+            }
+          : page
+      )
+    );
     setFeedback(`Saved "${formatSectionLabel(sec.sectionKey)}" — live on your website now.`);
-    await load(true);
   }
 
   if (loading && pages.length === 0) {
@@ -67,7 +79,7 @@ export function CmsTab() {
   if (!activePage) {
     return (
       <div className="rounded-3xl bg-white p-10 text-center text-[14px] text-[#6e6e73] border border-black/6">
-        No CMS pages found.
+        No website pages found yet.
       </div>
     );
   }
@@ -76,12 +88,12 @@ export function CmsTab() {
 
   return (
     <div className="space-y-6">
-      {/* Apple-style Segmented Page Selector */}
+      {/* Apple High-Contrast Segmented Page Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div
           role="tablist"
           aria-label="Select website page"
-          className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl bg-black/5 p-1.5"
+          className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#e8e8ed] border border-black/[0.04] p-1"
         >
           {pages.map((page) => {
             const active = page.id === activePage.id;
@@ -96,10 +108,10 @@ export function CmsTab() {
                   setExpandedSectionId(page.sections[0]?.id ?? null);
                   setFeedback('');
                 }}
-                className={`rounded-xl px-4 py-2 text-[13px] transition-all duration-150 ${
+                className={`rounded-full px-4 py-1.5 text-[13px] transition-all duration-150 ${
                   active
-                    ? 'bg-white font-semibold text-[#1d1d1f] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                    : 'font-medium text-[#6e6e73] hover:text-[#1d1d1f]'
+                    ? 'bg-[#0071e3] font-semibold text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
+                    : 'font-medium text-[#424245] hover:text-[#1d1d1f]'
                 }`}
               >
                 {page.title}
@@ -135,16 +147,23 @@ export function CmsTab() {
         </div>
       )}
 
-      {/* Apple Grouped Settings Card for the Active Page */}
+      {/* Home Hero Carousel Slides & Homepage Section Visibility Editors */}
+      {activePage.slug === 'home' && (
+        <>
+          <HeroSlidesEditor />
+          <HomeSectionsEditor />
+        </>
+      )}
+
+      {/* Detailed Page Text & Banner Content Card */}
       <div className="overflow-hidden rounded-3xl border border-black/6 bg-white shadow-[0_2px_16px_rgba(0,0,0,0.03)]">
         <div className="flex items-center justify-between px-6 py-5 border-b border-black/6 bg-[#fbfbfd]">
           <div>
             <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">
-              {activePage.title}
+              {activePage.title} Page — Text &amp; Banners
             </h3>
             <p className="mt-0.5 text-[12.5px] text-[#6e6e73]">
-              {liveHref} · {activePage.sections.length}{' '}
-              {activePage.sections.length === 1 ? 'section' : 'sections'}
+              Click &ldquo;Edit&rdquo; on any row below to change its heading, description, button, or photo. Use the switch to show or hide it.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
@@ -237,25 +256,30 @@ function SectionRow({
           <p className="mt-0.5 text-[13px] text-[#6e6e73] truncate">{preview}</p>
         </button>
 
-        <div className="flex items-center gap-4 shrink-0">
-          {/* iOS-style Visibility Switch */}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={isVisible}
-            aria-label={`Toggle ${label} visibility`}
-            disabled={saving}
-            onClick={() => void handleQuickToggle(!isVisible)}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
-              isVisible ? 'bg-[#34c759]' : 'bg-black/15'
-            }`}
-          >
-            <span
-              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                isVisible ? 'translate-x-5.5' : 'translate-x-0.5'
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          {/* iOS-style Visibility Switch with clear status label */}
+          <div className="hidden sm:flex items-center gap-2">
+            <span className={`text-[11.5px] font-medium ${isVisible ? 'text-emerald-700' : 'text-[#86868b]'}`}>
+              {isVisible ? 'Visible' : 'Hidden'}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isVisible}
+              aria-label={`${isVisible ? 'Hide' : 'Show'} ${label} on website`}
+              disabled={saving}
+              onClick={() => void handleQuickToggle(!isVisible)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
+                isVisible ? 'bg-[#34c759]' : 'bg-black/15'
               }`}
-            />
-          </button>
+            >
+              <span
+                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                  isVisible ? 'translate-x-5.5' : 'translate-x-0.5'
+                }`}
+              />
+            </button>
+          </div>
 
           <button
             type="button"
@@ -280,27 +304,33 @@ function SectionRow({
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[12px] font-medium text-[#6e6e73] mb-1.5">
-                Headline
+              <label className="block text-[13px] font-semibold text-[#1d1d1f] mb-0.5">
+                Main Heading (Large Title)
               </label>
+              <p className="text-[11.5px] text-[#6e6e73] mb-1.5">
+                The big bold title visitors see first in this section.
+              </p>
               <textarea
                 rows={2}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Section headline..."
+                placeholder="Write the main title here..."
                 className="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 focus:outline-none transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-[12px] font-medium text-[#6e6e73] mb-1.5">
-                Subtitle
+              <label className="block text-[13px] font-semibold text-[#1d1d1f] mb-0.5">
+                Short Description (Subtitle)
               </label>
+              <p className="text-[11.5px] text-[#6e6e73] mb-1.5">
+                The smaller summary line displayed right underneath the heading.
+              </p>
               <textarea
                 rows={2}
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="Supporting description..."
+                placeholder="Write a short supporting line..."
                 className="w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 focus:outline-none transition-all"
               />
             </div>
@@ -308,9 +338,12 @@ function SectionRow({
 
           {section.body !== null && (
             <div>
-              <label className="block text-[12px] font-medium text-[#6e6e73] mb-1.5">
-                Body Copy
+              <label className="block text-[13px] font-semibold text-[#1d1d1f] mb-0.5">
+                Full Paragraph Text
               </label>
+              <p className="text-[11.5px] text-[#6e6e73] mb-1.5">
+                Longer details or story text shown inside this section.
+              </p>
               <textarea
                 rows={3}
                 value={body}
@@ -323,9 +356,12 @@ function SectionRow({
           {(section.ctaLabel || section.ctaHref) && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1.5">
-                  Button Label
+                <label className="block text-[13px] font-semibold text-[#1d1d1f] mb-0.5">
+                  Button Text (What visitors click)
                 </label>
+                <p className="text-[11.5px] text-[#6e6e73] mb-1.5">
+                  Example: &ldquo;Explore Services&rdquo; or &ldquo;Talk to Us&rdquo;
+                </p>
                 <input
                   type="text"
                   value={ctaLabel}
@@ -334,9 +370,13 @@ function SectionRow({
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1.5">
-                  Button Link
+                <label className="block text-[13px] font-semibold text-[#1d1d1f] mb-0.5">
+                  Button Destination Link (Where it opens)
                 </label>
+                <p className="text-[11.5px] text-[#6e6e73] mb-1.5">
+                  Example: <code className="text-[11px] bg-black/5 px-1 rounded">/contact</code> or{' '}
+                  <code className="text-[11px] bg-black/5 px-1 rounded">/solutions</code>
+                </p>
                 <input
                   type="text"
                   value={ctaHref}
@@ -349,7 +389,7 @@ function SectionRow({
 
           <div className="rounded-2xl border border-black/6 bg-white p-4">
             <AdminImagePicker
-              label="Section Image"
+              label="Section Background Photo (Upload or choose from gallery)"
               value={mediaUrl}
               onChange={setMediaUrl}
               folder="cms"

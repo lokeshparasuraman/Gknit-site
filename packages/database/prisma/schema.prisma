@@ -204,6 +204,7 @@ model Lead {
 
   @@index([statusId])
   @@index([statusId, createdAt(sort: Desc)])
+  @@index([source, createdAt(sort: Desc)])
   @@index([assignedToId])
   @@index([budgetRangeId])
   @@index([createdAt(sort: Desc)])

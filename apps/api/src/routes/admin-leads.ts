@@ -55,13 +55,15 @@ export async function registerAdminLeadRoutes(
         return reply.code(400).send({ error: 'ValidationError', details: parsed.error.flatten().fieldErrors });
       }
 
-      const { page, limit, search, statusId, assignedToId, priority, serviceId, sortOrder } = parsed.data;
+      const { page, limit, search, statusId, assignedToId, priority, serviceId, source, excludeSource, sortOrder } = parsed.data;
       const where: Prisma.LeadWhereInput = {};
 
       if (statusId) where.statusId = statusId;
       if (assignedToId) where.assignedToId = assignedToId;
       if (priority) where.priority = priority;
       if (serviceId) where.services = { some: { serviceId } };
+      if (source) where.source = source;
+      else if (excludeSource) where.source = { not: excludeSource };
       if (search) {
         where.OR = [
           { referenceCode: { contains: search, mode: 'insensitive' } },

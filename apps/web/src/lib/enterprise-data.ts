@@ -27,8 +27,8 @@ export interface InsightArticle {
   slug: string;
   title: string;
   subtitle: string;
-  category: 'AI & Automation' | 'Cloud Voice' | 'Digital Commerce' | 'CRM Strategy';
-  type: 'Research Report' | 'Perspective' | 'Playbook' | 'Case Brief';
+  category: string;
+  type: string;
   publishedDate: string;
   readTime: string;
   author: string;
@@ -60,10 +60,151 @@ export interface CareerRole {
   skills: string[];
 }
 
+export interface HeroSlideItem {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  primaryCta: string;
+  primaryHref: string;
+  secondaryCta: string;
+  secondaryHref: string;
+  imageUrl: string;
+  tag: string;
+}
+
+export const DEFAULT_HERO_SLIDES: HeroSlideItem[] = [
+  {
+    id: 'enterprise-ai',
+    eyebrow: 'GKNIT · Smart Tech for Growing Businesses',
+    title: 'Smart Tech for\nGrowing Businesses.',
+    subtitle:
+      'Websites, WhatsApp automation, cloud calling, and LeadMithra CRM—built simply to bring you more customers and save hours every day.',
+    primaryCta: 'Explore Services',
+    primaryHref: '/solutions',
+    secondaryCta: 'Talk to Us',
+    secondaryHref: '/contact',
+    imageUrl: '/images/v2027-hero-flagship.jpg',
+    tag: 'Digital Growth',
+  },
+  {
+    id: 'whatsapp-automation',
+    eyebrow: 'Official WhatsApp API · Bots & CRM Hosting',
+    title: 'Reply Faster.\nSell on WhatsApp 24/7.',
+    subtitle:
+      'Run official WhatsApp Business API, smart reply bots, safe broadcasts, and your own managed WhatsApp CRM from one simple workspace.',
+    primaryCta: 'Explore WhatsApp',
+    primaryHref: '/solutions/whatsapp-automation',
+    secondaryCta: 'Try Live Demo',
+    secondaryHref: '#experience-lab',
+    imageUrl: '/images/card-whatsapp-automation.jpg',
+    tag: 'WhatsApp & Bots',
+  },
+  {
+    id: 'cloud-voice',
+    eyebrow: 'Cloud Voice & CCaaS · IVR, Bulk Voice & SIP',
+    title: 'Sound Like a Big Brand\non Every Call.',
+    subtitle:
+      'One business number for your whole team with Tamil & English IVR menus, call recording, bulk voice alerts, and zero missed leads.',
+    primaryCta: 'Explore Cloud Voice',
+    primaryHref: '/solutions/cloud-voice',
+    secondaryCta: 'Talk to Us',
+    secondaryHref: '/contact',
+    imageUrl: '/images/v2027-cloud-telephony.jpg',
+    tag: 'Cloud Voice',
+  },
+  {
+    id: 'crm-growth',
+    eyebrow: 'LeadMithra CRM · Meta Ads & Sales Analytics',
+    title: 'Capture Every Lead.\nClose More Deals.',
+    subtitle:
+      'Connect Facebook & Instagram ads, website forms, and WhatsApp chats straight into LeadMithra CRM with live sales tracking.',
+    primaryCta: 'Explore CRM',
+    primaryHref: '/solutions/crm-lead-management',
+    secondaryCta: 'Check Your Readiness',
+    secondaryHref: '#readiness-assessment',
+    imageUrl: '/images/card-crm-growth.jpg',
+    tag: 'CRM & Leads',
+  },
+];
+
+export interface HomeSectionConfig {
+  key:
+    | 'featured_strip'
+    | 'industries_explorer'
+    | 'capabilities'
+    | 'experience_lab'
+    | 'readiness_assessment'
+    | 'case_studies'
+    | 'insights_hub'
+    | 'careers_news'
+    | 'final_cta';
+  label: string;
+  description: string;
+  enabled: boolean;
+}
+
+export const DEFAULT_HOME_SECTIONS: HomeSectionConfig[] = [
+  {
+    key: 'featured_strip',
+    label: 'Featured Service Cards',
+    description: 'The 4 visual highlight cards directly below the hero banner.',
+    enabled: true,
+  },
+  {
+    key: 'industries_explorer',
+    label: 'Industries Explorer',
+    description: 'Interactive tabs showcasing industries GKNIT serves (also on /industries).',
+    enabled: false,
+  },
+  {
+    key: 'capabilities',
+    label: 'Services & Capabilities',
+    description: 'Your active service pillars and individual offerings.',
+    enabled: true,
+  },
+  {
+    key: 'experience_lab',
+    label: 'Interactive Platform Lab',
+    description: 'WhatsApp, Cloud Voice, and CRM interactive demo sandbox.',
+    enabled: false,
+  },
+  {
+    key: 'readiness_assessment',
+    label: 'Digital Readiness Check',
+    description: 'Quick interactive self-assessment quiz for visitors.',
+    enabled: true,
+  },
+  {
+    key: 'case_studies',
+    label: 'Client Success Stories',
+    description: 'Featured case studies and verified client outcomes.',
+    enabled: true,
+  },
+  {
+    key: 'insights_hub',
+    label: 'Insights & Research Hub',
+    description: 'Filterable articles, guides, and playbooks (also on /insights).',
+    enabled: false,
+  },
+  {
+    key: 'careers_news',
+    label: 'Careers & Newsroom',
+    description: 'Open job roles spotlight alongside latest company news (also on /careers & /newsroom).',
+    enabled: false,
+  },
+  {
+    key: 'final_cta',
+    label: 'Final Contact Call-to-Action',
+    description: 'Bottom dark banner inviting visitors to start a project or chat on WhatsApp.',
+    enabled: true,
+  },
+];
+
 export interface NewsroomItem {
   id: string;
   slug: string;
-  category: 'Press Release' | 'Event & Webinar' | 'Product Update';
+  category: string;
   date: string;
   title: string;
   summary: string;
@@ -71,7 +212,6 @@ export interface NewsroomItem {
   imageUrl: string;
   ctaLabel: string;
   ctaHref: string;
-  eventDateIso?: string;
 }
 
 export interface RegionOption {
@@ -648,20 +788,6 @@ export const NEWSROOM_ITEMS: NewsroomItem[] = [
     ctaHref: '/solutions',
   },
   {
-    id: 'news-2',
-    slug: 'whatsapp-crm-automation-workshop',
-    category: 'Event & Webinar',
-    date: 'January 2027',
-    title: 'Executive Briefing: Automating Customer Journeys with Official WhatsApp Business API & LeadMithra',
-    summary:
-      'A live 45-minute technical walkthrough demonstrating real-time Meta Ad capture, interactive WhatsApp Flows, and multi-agent CRM workspaces.',
-    locationOrFormat: 'Live Online Webinar · IST',
-    imageUrl: '/images/card-whatsapp-automation.jpg',
-    ctaLabel: 'Reserve a Seat',
-    ctaHref: '/contact?intent=webinar-whatsapp-crm',
-    eventDateIso: '2027-01-22T11:00:00+05:30',
-  },
-  {
     id: 'news-3',
     slug: 'multilingual-cloud-ivr-expansion',
     category: 'Press Release',
@@ -673,20 +799,6 @@ export const NEWSROOM_ITEMS: NewsroomItem[] = [
     imageUrl: '/images/v2027-cloud-telephony.jpg',
     ctaLabel: 'Explore Cloud Voice',
     ctaHref: '/solutions/cloud-voice',
-  },
-  {
-    id: 'news-4',
-    slug: 'digital-readiness-clinic-2027',
-    category: 'Event & Webinar',
-    date: 'February 2027',
-    title: 'Architecture Clinic: Modernizing Legacy Business Operations into Full-Stack Web & Android Systems',
-    summary:
-      'Interactive Q&A with GKNIT solution architects covering PostgreSQL data design, UPI ecommerce checkout, and custom operational software.',
-    locationOrFormat: 'Hybrid · Dharmapuri & Online',
-    imageUrl: '/images/v2027-web-ecommerce.jpg',
-    ctaLabel: 'Request Invite',
-    ctaHref: '/contact?intent=architecture-clinic',
-    eventDateIso: '2027-02-12T15:00:00+05:30',
   },
 ];
 

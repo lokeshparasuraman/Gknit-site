@@ -23,12 +23,16 @@ import {
   NEWSROOM_ITEMS,
   type CareerRole,
   type EnterpriseIndustry,
+  type InsightArticle,
+  type NewsroomItem,
 } from '@/lib/enterprise-data';
 
 interface GlobalNavbarProps {
   categories: ServiceCategoryDto[];
   industries?: EnterpriseIndustry[];
   careerRoles?: CareerRole[];
+  insights?: InsightArticle[];
+  newsroom?: NewsroomItem[];
 }
 
 interface NavSubLink {
@@ -52,9 +56,17 @@ interface NavMenuSection {
 const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
 const REGION_STORAGE_KEY = 'gknit_selected_region';
 
-export function GlobalNavbar({ categories, industries, careerRoles }: GlobalNavbarProps) {
+export function GlobalNavbar({
+  categories,
+  industries,
+  careerRoles,
+  insights,
+  newsroom,
+}: GlobalNavbarProps) {
   const liveIndustries = industries ?? ENTERPRISE_INDUSTRIES;
   const liveCareerRoles = careerRoles ?? CAREER_OPENINGS;
+  const liveInsights = insights ?? ENTERPRISE_INSIGHTS;
+  const liveNewsroom = newsroom ?? NEWSROOM_ITEMS;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [activeDesktopMenu, setActiveDesktopMenu] = useState<string | null>(null);
@@ -171,7 +183,7 @@ export function GlobalNavbar({ categories, industries, careerRoles }: GlobalNavb
         primaryHeading: 'Latest Thinking',
         primaryLinks: [
           { label: 'Insights & Research Hub', href: '/insights' },
-          ...ENTERPRISE_INSIGHTS.map((art) => ({
+          ...liveInsights.map((art) => ({
             label: art.title.length > 52 ? `${art.title.slice(0, 52)}…` : art.title,
             href: `/insights/${art.slug}`,
           })),
@@ -218,15 +230,14 @@ export function GlobalNavbar({ categories, industries, careerRoles }: GlobalNavb
         id: 'newsroom',
         label: 'Newsroom',
         href: '/newsroom',
-        primaryHeading: 'News & Events',
+        primaryHeading: 'Newsroom',
         primaryLinks: [
           { label: 'All Newsroom Updates', href: '/newsroom' },
           { label: 'Press Releases', href: '/newsroom?tab=Press+Release' },
-          { label: 'Events & Executive Webinars', href: '/newsroom?tab=Event+%26+Webinar' },
           { label: 'Product Announcements', href: '/newsroom?tab=Product+Update' },
         ],
         secondaryHeading: 'Featured Briefings',
-        secondaryLinks: NEWSROOM_ITEMS.slice(0, 3).map((item) => ({
+        secondaryLinks: liveNewsroom.slice(0, 3).map((item) => ({
           label: item.title.length > 54 ? `${item.title.slice(0, 54)}…` : item.title,
           href: `/newsroom#${item.slug}`,
         })),
@@ -243,6 +254,7 @@ export function GlobalNavbar({ categories, industries, careerRoles }: GlobalNavb
         primaryHeading: 'About GKNIT',
         primaryLinks: [
           { label: 'Company Overview', href: '/about' },
+          { label: 'Official Letterpad', href: '/letterpad' },
           { label: 'Connected Engineering Model', href: '/about#how-we-work' },
           { label: 'Contact & Regional HQ', href: '/contact' },
         ],
@@ -475,7 +487,7 @@ export function GlobalNavbar({ categories, industries, careerRoles }: GlobalNavb
         ind.headline.toLowerCase().includes(trimmed)
     ).slice(0, 4);
 
-    const matchedInsights = ENTERPRISE_INSIGHTS.filter(
+    const matchedInsights = liveInsights.filter(
       (art) =>
         art.title.toLowerCase().includes(trimmed) ||
         art.category.toLowerCase().includes(trimmed) ||
@@ -489,7 +501,7 @@ export function GlobalNavbar({ categories, industries, careerRoles }: GlobalNavb
         role.skills.some((sk) => sk.toLowerCase().includes(trimmed))
     ).slice(0, 3);
 
-    const matchedNews = NEWSROOM_ITEMS.filter(
+    const matchedNews = liveNewsroom.filter(
       (item) =>
         item.title.toLowerCase().includes(trimmed) ||
         item.category.toLowerCase().includes(trimmed) ||
@@ -886,7 +898,7 @@ export function GlobalNavbar({ categories, industries, careerRoles }: GlobalNavb
                         { label: 'Insights & Research Hub', href: '/insights' },
                         { label: 'Digital Readiness Assessment', href: '/#readiness-assessment' },
                         { label: 'Careers at GKNIT', href: '/careers' },
-                        { label: 'Newsroom & Webinars', href: '/newsroom' },
+                        { label: 'Newsroom', href: '/newsroom' },
                       ].map((link) => (
                         <li key={link.href}>
                           <Link

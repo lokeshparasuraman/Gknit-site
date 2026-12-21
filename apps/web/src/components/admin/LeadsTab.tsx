@@ -89,6 +89,7 @@ export function LeadsTab() {
     setLoading(true);
     try {
       const qs = new URLSearchParams();
+      qs.set('excludeSource', 'careers');
       if (search.trim()) qs.set('search', search.trim());
       if (statusFilter) qs.set('statusId', statusFilter);
       const data = await adminFetch<{ items: LeadListItem[] }>(`/api/v1/admin/leads?${qs.toString()}`);

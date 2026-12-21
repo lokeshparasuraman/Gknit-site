@@ -23,10 +23,13 @@ import { CrmPipelineDemo } from '@/components/interactive/CrmPipelineDemo';
 import { DigitalReadinessAssessment } from '@/components/interactive/DigitalReadinessAssessment';
 import {
   CAREER_OPENINGS,
+  DEFAULT_HERO_SLIDES,
+  DEFAULT_HOME_SECTIONS,
   ENTERPRISE_CASE_HIGHLIGHTS,
   ENTERPRISE_INDUSTRIES,
   ENTERPRISE_INSIGHTS,
   NEWSROOM_ITEMS,
+  type HomeSectionConfig,
 } from '@/lib/enterprise-data';
 
 interface HomeExperienceProps {
@@ -38,72 +41,69 @@ const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
 type DemoTabId = 'whatsapp' | 'voice' | 'crm';
 
 export function HomeExperience({ bootstrap }: HomeExperienceProps) {
-  const { homePage, serviceCategories, testimonials, caseStudies } = bootstrap;
+  const { companySettings, homePage, serviceCategories, testimonials, caseStudies } = bootstrap;
   const sections = homePage?.sections ?? [];
   const findSection = (key: string) => sections.find((s) => s.sectionKey === key);
 
   const heroSection = findSection('hero');
   const finalCtaSection = findSection('final_cta');
 
-  // Dynamic Cognizant-style multi-slide hero honoring live CMS headline on Slide 1
-  const heroSlides = useMemo(
-    () => [
-      {
-        id: 'enterprise-ai',
-        eyebrow: 'GKNIT · Smart Tech for Growing Businesses',
-        title: heroSection?.title || 'Smart Tech for\nGrowing Businesses.',
-        subtitle:
-          heroSection?.subtitle ||
-          'Websites, WhatsApp automation, cloud calling, and LeadMithra CRM—built simply to bring you more customers and save hours every day.',
-        primaryCta: heroSection?.ctaLabel || 'Explore Services',
-        primaryHref: heroSection?.ctaHref || '/solutions',
-        secondaryCta: heroSection?.secondaryCtaLabel || 'Talk to Us',
-        secondaryHref: heroSection?.secondaryCtaHref || '/contact',
-        imageUrl: heroSection?.mediaUrl || '/images/v2027-hero-flagship.jpg',
-        tag: 'Digital Growth',
-      },
-      {
-        id: 'whatsapp-automation',
-        eyebrow: 'Official WhatsApp API · Bots & CRM Hosting',
-        title: 'Reply Faster.\nSell on WhatsApp 24/7.',
-        subtitle:
-          'Run official WhatsApp Business API, smart reply bots, safe broadcasts, and your own managed WhatsApp CRM from one simple workspace.',
-        primaryCta: 'Explore WhatsApp',
-        primaryHref: '/solutions/whatsapp-automation',
-        secondaryCta: 'Try Live Demo',
-        secondaryHref: '#experience-lab',
-        imageUrl: '/images/card-whatsapp-automation.jpg',
-        tag: 'WhatsApp & Bots',
-      },
-      {
-        id: 'cloud-voice',
-        eyebrow: 'Cloud Voice & CCaaS · IVR, Bulk Voice & SIP',
-        title: 'Sound Like a Big Brand\non Every Call.',
-        subtitle:
-          'One business number for your whole team with Tamil & English IVR menus, call recording, bulk voice alerts, and zero missed leads.',
-        primaryCta: 'Explore Cloud Voice',
-        primaryHref: '/solutions/cloud-voice',
-        secondaryCta: 'Talk to Us',
-        secondaryHref: '/contact',
-        imageUrl: '/images/v2027-cloud-telephony.jpg',
-        tag: 'Cloud Voice',
-      },
-      {
-        id: 'crm-growth',
-        eyebrow: 'LeadMithra CRM · Meta Ads & Sales Analytics',
-        title: 'Capture Every Lead.\nClose More Deals.',
-        subtitle:
-          'Connect Facebook & Instagram ads, website forms, and WhatsApp chats straight into LeadMithra CRM with live sales tracking.',
-        primaryCta: 'Explore CRM',
-        primaryHref: '/solutions/crm-lead-management',
-        secondaryCta: 'Check Your Readiness',
-        secondaryHref: '#readiness-assessment',
-        imageUrl: '/images/card-crm-growth.jpg',
-        tag: 'CRM & Leads',
-      },
-    ],
-    [heroSection]
+  // Dynamic multi-slide hero backed by PostgreSQL siteModules (falls back to CMS heroSection on Slide 1)
+  const heroSlides = useMemo(() => {
+    const customSlides = bootstrap.siteModules?.heroSlides;
+    if (Array.isArray(customSlides) && customSlides.length > 0) {
+      return customSlides;
+    }
+    return DEFAULT_HERO_SLIDES.map((slide, idx) =>
+      idx === 0
+        ? {
+            ...slide,
+            title: heroSection?.title || slide.title,
+            subtitle: heroSection?.subtitle || slide.subtitle,
+            primaryCta: heroSection?.ctaLabel || slide.primaryCta,
+            primaryHref: heroSection?.ctaHref || slide.primaryHref,
+            secondaryCta: heroSection?.secondaryCtaLabel || slide.secondaryCta,
+            secondaryHref: heroSection?.secondaryCtaHref || slide.secondaryHref,
+            imageUrl: heroSection?.mediaUrl || slide.imageUrl,
+          }
+        : slide
+    );
+  }, [bootstrap.siteModules?.heroSlides, heroSection]);
+
+  const sectionVisibility = useMemo(() => {
+    const saved = bootstrap.siteModules?.homeSections;
+    const map = new Map<HomeSectionConfig['key'], boolean>(
+      DEFAULT_HOME_SECTIONS.map((s) => [s.key, s.enabled])
+    );
+    if (Array.isArray(saved)) {
+      for (const item of saved) {
+        map.set(item.key, Boolean(item.enabled));
+      }
+    }
+    return map;
+  }, [bootstrap.siteModules?.homeSections]);
+
+  const showSection = (key: HomeSectionConfig['key']) => sectionVisibility.get(key) ?? true;
+
+  const quickJumpLinks = useMemo(
+    () =>
+      [
+        { key: 'industries_explorer' as const, label: 'Industries', shortLabel: 'Industries', href: '#industries-explorer' },
+        { key: 'capabilities' as const, label: 'Services & Capabilities', shortLabel: 'Services', href: '#capabilities' },
+        { key: 'experience_lab' as const, label: 'Interactive Product Lab', shortLabel: 'Product Lab', href: '#experience-lab' },
+        { key: 'readiness_assessment' as const, label: 'Readiness Assessment', shortLabel: 'Readiness Check', href: '#readiness-assessment' },
+        { key: 'case_studies' as const, label: 'Client Success', shortLabel: 'Client Success', href: '#case-studies' },
+        { key: 'insights_hub' as const, label: 'Latest Insights', shortLabel: 'Insights', href: '#insights-hub' },
+        { key: 'careers_news' as const, label: 'Careers', shortLabel: 'Careers', href: '#careers-spotlight' },
+        { key: 'careers_news' as const, label: 'Newsroom', shortLabel: 'Newsroom', href: '#newsroom-spotlight' },
+      ].filter((item) => sectionVisibility.get(item.key) ?? true),
+    [sectionVisibility]
   );
+
+  const whatsappDigits = (companySettings.whatsappNumber || companySettings.primaryPhone || '').replace(/\D/g, '');
+  const whatsappHref = whatsappDigits
+    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent('Hi GKNIT, I would like to discuss a project for my business.')}`
+    : '/contact';
 
   const liveIndustries = Array.isArray(bootstrap.siteModules?.industries)
     ? bootstrap.siteModules.industries
@@ -111,6 +111,12 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
   const liveCareerRoles = Array.isArray(bootstrap.siteModules?.careersRoles)
     ? bootstrap.siteModules.careersRoles
     : CAREER_OPENINGS;
+  const liveInsights = Array.isArray(bootstrap.siteModules?.insights)
+    ? bootstrap.siteModules.insights
+    : ENTERPRISE_INSIGHTS;
+  const liveNewsroom = Array.isArray(bootstrap.siteModules?.newsroom)
+    ? bootstrap.siteModules.newsroom
+    : NEWSROOM_ITEMS;
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -130,13 +136,16 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
   const activeIndustry =
     liveIndustries.find((i) => i.slug === activeIndustrySlug) ?? liveIndustries[0];
 
-  const insightCategories = ['All', 'AI & Automation', 'Cloud Voice', 'Digital Commerce', 'CRM Strategy'];
+  const insightCategories = useMemo(
+    () => ['All', ...Array.from(new Set(liveInsights.map((art) => art.category)))],
+    [liveInsights]
+  );
   const filteredInsights = useMemo(
     () =>
       activeInsightCategory === 'All'
-        ? ENTERPRISE_INSIGHTS
-        : ENTERPRISE_INSIGHTS.filter((art) => art.category === activeInsightCategory),
-    [activeInsightCategory]
+        ? liveInsights
+        : liveInsights.filter((art) => art.category === activeInsightCategory),
+    [activeInsightCategory, liveInsights]
   );
 
   const combinedCaseStudies = useMemo(() => {
@@ -295,7 +304,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
       {/* =====================================================================
           2. COGNIZANT SIGNATURE 4-CARD FEATURED STRIP (Cleanly aligned across all screen sizes)
       ===================================================================== */}
-      {serviceCategories.length > 0 && (
+      {showSection('featured_strip') && serviceCategories.length > 0 && (
         <section className="relative z-10 bg-cognizant-hex-light py-8 sm:py-10">
           <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -355,6 +364,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
       {/* =====================================================================
           2b. ENTERPRISE QUICK-JUMP RIBBON (Responsive Auto-Aligned Navigation)
       ===================================================================== */}
+      {quickJumpLinks.length >= 3 && (
       <section
         aria-label="Quick page navigation"
         className="border-y border-[#000048]/10 bg-[#f4f6f9]"
@@ -367,7 +377,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
                 Jump to
               </span>
               <span className="text-[11px] font-medium text-[#6e6e73]/75 lg:hidden">
-                8 sections
+                {quickJumpLinks.length} sections
               </span>
             </div>
 
@@ -375,16 +385,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
               aria-label="Section shortcuts"
               className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full"
             >
-              {[
-                { label: 'Industries', shortLabel: 'Industries', href: '#industries-explorer' },
-                { label: 'Services & Capabilities', shortLabel: 'Services', href: '#capabilities' },
-                { label: 'Interactive Product Lab', shortLabel: 'Product Lab', href: '#experience-lab' },
-                { label: 'Readiness Assessment', shortLabel: 'Readiness Check', href: '#readiness-assessment' },
-                { label: 'Client Success', shortLabel: 'Client Success', href: '#case-studies' },
-                { label: 'Latest Insights', shortLabel: 'Insights', href: '#insights-hub' },
-                { label: 'Careers', shortLabel: 'Careers', href: '#careers-spotlight' },
-                { label: 'Newsroom', shortLabel: 'Newsroom', href: '#newsroom-spotlight' },
-              ].map((item) => (
+              {quickJumpLinks.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
@@ -408,12 +409,13 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
           </div>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           3. INTERACTIVE INDUSTRIES EXPLORER (Cognizant Sector Expertise)
       ===================================================================== */}
-      {activeIndustry && (
-        <section id="industries-explorer" className="scroll-mt-14 bg-cognizant-hex-light py-20 sm:py-28">
+      {showSection('industries_explorer') && activeIndustry && (
+        <section id="industries-explorer" className="scroll-mt-14 bg-cognizant-hex-light py-12 sm:py-16">
           <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
             <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="max-w-[680px]">
@@ -555,7 +557,8 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
       {/* =====================================================================
           4. ENTERPRISE CAPABILITIES & SERVICES (Live CMS Service Categories)
       ===================================================================== */}
-      <section id="capabilities" className="scroll-mt-14 bg-cognizant-hex-slate py-20 sm:py-28 border-t border-black/6">
+      {showSection('capabilities') && (
+      <section id="capabilities" className="scroll-mt-14 bg-cognizant-hex-slate py-12 sm:py-16 border-t border-black/6">
         <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
           <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-[700px]">
@@ -667,11 +670,13 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
           </div>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
-          5. INTERACTIVE "EXPERIENCE GKNIT LIVE" LAB (Obsidian Studio Canvas)
+          5. INTERACTIVE "EXPERIENCE GKNIT LIVE" LAB (Admin-controlled visibility)
       ===================================================================== */}
-      <section id="experience-lab" className="scroll-mt-14 bg-cognizant-hex-dark text-white py-20 sm:py-28">
+      {showSection('experience_lab') && (
+      <section id="experience-lab" className="scroll-mt-14 bg-cognizant-hex-dark text-white py-12 sm:py-16">
         <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
           <Reveal className="text-center max-w-[740px] mx-auto">
             <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#26efe9]">
@@ -762,22 +767,26 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
           </div>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           6. INTERACTIVE DIGITAL READINESS ASSESSMENT (Cognizant Tool)
       ===================================================================== */}
-      <section id="readiness-assessment" className="scroll-mt-14 bg-cognizant-hex-slate py-20 sm:py-28">
+      {showSection('readiness_assessment') && (
+      <section id="readiness-assessment" className="scroll-mt-14 bg-cognizant-hex-light py-12 sm:py-16 border-t border-black/6">
         <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
           <Reveal>
             <DigitalReadinessAssessment />
           </Reveal>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           7. CLIENT SUCCESS STORIES & PERSPECTIVES (Case Studies + Testimonials)
       ===================================================================== */}
-      <section id="case-studies" className="scroll-mt-14 bg-cognizant-hex-light py-20 sm:py-28 border-t border-black/6">
+      {showSection('case_studies') && (
+      <section id="case-studies" className="scroll-mt-14 bg-cognizant-hex-slate py-12 sm:py-16 border-t border-black/6">
         <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
           <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-[680px]">
@@ -864,11 +873,13 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
           )}
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           8. LATEST THINKING / INSIGHTS HUB (Cognizant Thought Leadership)
       ===================================================================== */}
-      <section id="insights-hub" className="scroll-mt-14 bg-cognizant-hex-slate py-20 sm:py-28 border-t border-black/6">
+      {showSection('insights_hub') && (
+      <section id="insights-hub" className="scroll-mt-14 bg-cognizant-hex-light py-12 sm:py-16 border-t border-black/6">
         <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
           <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-[680px]">
@@ -956,11 +967,13 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
           </div>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           9. CAREERS SPOTLIGHT & NEWSROOM STRIP (Cognizant India Signatures)
       ===================================================================== */}
-      <section id="careers-news" className="scroll-mt-14 bg-cognizant-hex-light py-20 sm:py-28 border-t border-black/6">
+      {showSection('careers_news') && (
+      <section id="careers-news" className="scroll-mt-14 bg-cognizant-hex-slate py-12 sm:py-16 border-t border-black/6">
         <div className="mx-auto max-w-[1160px] px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Careers Card */}
           <Reveal
@@ -1029,7 +1042,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
               </h2>
 
               <div className="mt-6 space-y-3">
-                {NEWSROOM_ITEMS.slice(0, 3).map((item) => (
+                {liveNewsroom.slice(0, 3).map((item) => (
                   <Link
                     key={item.id}
                     href={`/newsroom#${item.slug}`}
@@ -1056,18 +1069,17 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
               <AppleButton href="/newsroom" variant="dark" size="md">
                 Visit Newsroom
               </AppleButton>
-              <AppleButton href="/newsroom?tab=Event+%26+Webinar" variant="secondary-light" size="md">
-                Upcoming Webinars
-              </AppleButton>
             </div>
           </Reveal>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           10. FINAL ENTERPRISE TRANSFORMATION CTA
       ===================================================================== */}
-      <section className="relative bg-cognizant-hex-dark text-white py-24 sm:py-32 overflow-hidden">
+      {showSection('final_cta') && (
+      <section className="relative bg-cognizant-hex-dark text-white py-16 sm:py-20 overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(0,113,227,0.24),transparent_62%)]"
@@ -1084,7 +1096,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
               {finalCtaSection?.subtitle ||
                 'Speak directly with our solution architects in India to design your web, WhatsApp API, cloud voice, or LeadMithra CRM roadmap.'}
             </p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
               <AppleButton
                 href={finalCtaSection?.ctaHref || '/contact?intent=start-project'}
                 variant="primary"
@@ -1093,16 +1105,38 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
                 {finalCtaSection?.ctaLabel || 'Start a Project'}
               </AppleButton>
               <AppleButton
-                href={finalCtaSection?.secondaryCtaHref || '/contact#direct-contact'}
+                href={whatsappHref}
                 variant="glass-dark"
                 size="lg"
+                external={Boolean(whatsappDigits)}
               >
-                {finalCtaSection?.secondaryCtaLabel || 'Contact Our Team'}
+                Chat on WhatsApp
               </AppleButton>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12.5px] text-white/65">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-[#26efe9]" />
+                {companySettings.city}, {companySettings.state}
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline text-white/25">·</span>
+              <span>English &amp; Tamil Support</span>
+              {companySettings.primaryPhone && (
+                <>
+                  <span aria-hidden="true" className="hidden sm:inline text-white/25">·</span>
+                  <a
+                    href={`tel:${companySettings.primaryPhone.replace(/\s+/g, '')}`}
+                    className="hover:text-[#26efe9] transition-colors"
+                  >
+                    {companySettings.primaryPhone}
+                  </a>
+                </>
+              )}
             </div>
           </Reveal>
         </div>
       </section>
+      )}
     </div>
   );
 }

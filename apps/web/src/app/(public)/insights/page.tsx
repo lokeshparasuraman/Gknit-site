@@ -1,6 +1,10 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { InsightsHubClient } from '@/components/insights/InsightsHubClient';
+import { fetchPublicBootstrap } from '@/lib/api';
+import { ENTERPRISE_INSIGHTS } from '@/lib/enterprise-data';
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Insights & Research',
@@ -9,16 +13,15 @@ export const metadata: Metadata = {
   alternates: { canonical: '/insights' },
 };
 
-export default function InsightsPage() {
+export default async function InsightsPage() {
+  const bootstrap = await fetchPublicBootstrap();
+  const articles = Array.isArray(bootstrap.siteModules?.insights)
+    ? bootstrap.siteModules.insights
+    : ENTERPRISE_INSIGHTS;
+
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-[1160px] px-6 py-24 text-[14px] text-[#6e6e73]">
-          Loading Insights Hub...
-        </div>
-      }
-    >
-      <InsightsHubClient />
+    <Suspense fallback={<div className="min-h-[calc(100dvh-44px)] bg-white" />}>
+      <InsightsHubClient initialArticles={articles} />
     </Suspense>
   );
 }

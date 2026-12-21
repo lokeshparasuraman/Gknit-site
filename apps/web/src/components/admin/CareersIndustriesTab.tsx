@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Save,
   Trash2,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { adminFetch } from '@/lib/api';
@@ -20,6 +21,7 @@ import {
   type EnterpriseIndustry,
 } from '@/lib/enterprise-data';
 import { AdminImagePicker } from './AdminImagePicker';
+import { ApplicationsTab } from './ApplicationsTab';
 
 interface SiteModulesResponse {
   careersRoles: CareerRole[] | null;
@@ -56,7 +58,7 @@ function slugify(value: string): string {
 }
 
 export function CareersIndustriesTab() {
-  const [subTab, setSubTab] = useState<'careers' | 'industries'>('careers');
+  const [subTab, setSubTab] = useState<'careers' | 'applicants' | 'industries'>('careers');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -314,58 +316,86 @@ export function CareersIndustriesTab() {
 
   return (
     <div className="space-y-6">
-      {/* Sub-navigation & status */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[#000048]/10 bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Apple High-Contrast Segmented Control & Balanced Mobile Action Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[22px] border border-[#d2d2d7]/70 bg-white p-3 sm:p-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+        <div
+          role="tablist"
+          aria-label="Careers, Applicants, and Industries"
+          className="relative grid grid-cols-3 sm:inline-flex items-center rounded-full bg-[#e8e8ed] p-1 w-full sm:w-auto border border-black/[0.04]"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={subTab === 'careers'}
             onClick={() => setSubTab('careers')}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-all ${
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
               subTab === 'careers'
-                ? 'bg-[#000048] text-white shadow-xs'
-                : 'bg-[#f4f6f9] text-[#1d1d1f] hover:bg-[#e5eaf2]'
+                ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
+                : 'text-[#424245] hover:text-[#1d1d1f]'
             }`}
           >
-            <Briefcase className="h-4 w-4" />
-            <span>Careers &amp; Open Roles ({roles.length})</span>
+            <Briefcase className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
+            <span>Roles ({roles.length})</span>
           </button>
           <button
             type="button"
-            onClick={() => setSubTab('industries')}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-all ${
-              subTab === 'industries'
-                ? 'bg-[#000048] text-white shadow-xs'
-                : 'bg-[#f4f6f9] text-[#1d1d1f] hover:bg-[#e5eaf2]'
+            role="tab"
+            aria-selected={subTab === 'applicants'}
+            onClick={() => setSubTab('applicants')}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
+              subTab === 'applicants'
+                ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
+                : 'text-[#424245] hover:text-[#1d1d1f]'
             }`}
           >
-            <Building2 className="h-4 w-4" />
+            <UserCheck className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
+            <span>Applicants</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'industries'}
+            onClick={() => setSubTab('industries')}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
+              subTab === 'industries'
+                ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
+                : 'text-[#424245] hover:text-[#1d1d1f]'
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
             <span>Industries ({industries.length})</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void loadData()}
-            disabled={loading || saving}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#000048]/15 px-3.5 py-2 text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#f4f6f9] disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={subTab === 'careers' ? openNewRole : openNewIndustry}
-            disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#0077ed] disabled:opacity-50"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {subTab === 'careers' ? 'Add Career Role' : 'Add Industry'}
-          </button>
-        </div>
+        {subTab !== 'applicants' && (
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => void loadData()}
+              disabled={loading || saving}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 rounded-full border border-[#d2d2d7] bg-white px-4 py-2 text-[13px] sm:text-[12.5px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7] disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${loading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+            <button
+              type="button"
+              onClick={subTab === 'careers' ? openNewRole : openNewIndustry}
+              disabled={saving}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 rounded-full bg-[#0071e3] px-4 py-2 text-[13px] sm:text-[12.5px] font-medium text-white hover:bg-[#0077ed] disabled:opacity-50"
+            >
+              <Plus className="h-3.5 w-3.5 shrink-0" />
+              <span>{subTab === 'careers' ? 'Add Role' : 'Add Industry'}</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {statusMessage && (
+      {subTab === 'applicants' && (
+        <ApplicationsTab availableRoles={roles.map((r) => r.title)} />
+      )}
+
+      {subTab !== 'applicants' && statusMessage && (
         <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-medium text-emerald-900">
           <span className="inline-flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -377,7 +407,7 @@ export function CareersIndustriesTab() {
         </div>
       )}
 
-      {errorMessage && (
+      {subTab !== 'applicants' && errorMessage && (
         <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] font-medium text-rose-900">
           <span>{errorMessage}</span>
           <button type="button" onClick={() => setErrorMessage(null)} className="text-rose-700 hover:text-rose-950">

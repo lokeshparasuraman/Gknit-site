@@ -4,9 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CheckCircle2, ChevronRight, Clock } from 'lucide-react';
-import { ENTERPRISE_INSIGHTS, getInsightBySlug } from '@/lib/enterprise-data';
+import { ENTERPRISE_INSIGHTS } from '@/lib/enterprise-data';
+import { fetchPublicBootstrap } from '@/lib/api';
 import { AppleButton } from '@/components/ui/AppleButton';
 import { CopyShareButton } from '@/components/insights/CopyShareButton';
+
+export const revalidate = 300;
 
 interface InsightDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -18,7 +21,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: InsightDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = getInsightBySlug(slug);
+  const bootstrap = await fetchPublicBootstrap();
+  const articles = Array.isArray(bootstrap.siteModules?.insights)
+    ? bootstrap.siteModules.insights
+    : ENTERPRISE_INSIGHTS;
+  const article = articles.find((a) => a.slug === slug);
   if (!article) return { title: 'Insight Not Found' };
   return {
     title: article.title,
@@ -29,13 +36,17 @@ export async function generateMetadata({ params }: InsightDetailPageProps): Prom
 
 export default async function InsightDetailPage({ params }: InsightDetailPageProps) {
   const { slug } = await params;
-  const article = getInsightBySlug(slug);
+  const bootstrap = await fetchPublicBootstrap();
+  const articles = Array.isArray(bootstrap.siteModules?.insights)
+    ? bootstrap.siteModules.insights
+    : ENTERPRISE_INSIGHTS;
+  const article = articles.find((a) => a.slug === slug);
 
   if (!article) {
     notFound();
   }
 
-  const related = ENTERPRISE_INSIGHTS.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const related = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
 
   return (
     <div className="bg-white text-[#1d1d1f]">
