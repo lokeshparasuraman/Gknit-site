@@ -3,8 +3,8 @@
  * GKNIT — PM2 Process Manager Configuration (Linux & Windows)
  * ============================================================================
  * Automatically reads the repository root `.env` file and launches both:
- *   1. `gknit-api` — Fastify 5 REST API backend (default port 4000)
- *   2. `gknit-web` — Next.js 15 App Router frontend + /admin portal (port 3000)
+ *   1. `gknit-api` — Fastify 5 REST API backend (reads API_PORT from .env, e.g. 4001)
+ *   2. `gknit-web` — Next.js 15 App Router frontend (reads WEB_PORT/PORT from .env, default 3001)
  *
  * Commands:
  *   pnpm pm2:start    -> First launch
@@ -42,6 +42,27 @@ function loadRootEnv() {
 
 const env = loadRootEnv();
 
+// Derive web port cleanly from WEB_PORT, PORT, or NEXT_PUBLIC_SITE_URL (default 3001)
+function resolveWebPort() {
+  if (env.WEB_PORT) return String(env.WEB_PORT).trim();
+  if (env.PORT) return String(env.PORT).trim();
+  if (env.NEXT_PUBLIC_SITE_URL) {
+    try {
+      const parsed = new URL(env.NEXT_PUBLIC_SITE_URL);
+      if (parsed.port) return parsed.port;
+    } catch {
+      // ignore invalid URL
+    }
+  }
+  return '3001';
+}
+
+// Works with both pnpm hoisted (root node_modules) and isolated (apps/web/node_modules)
+const webNextBinIsolated = path.resolve(__dirname, 'apps/web/node_modules/next/dist/bin/next');
+const webNextBinHoisted = path.resolve(__dirname, 'node_modules/next/dist/bin/next');
+const nextBinScript = fs.existsSync(webNextBinIsolated) ? webNextBinIsolated : webNextBinHoisted;
+const webPort = resolveWebPort();
+
 module.exports = {
   apps: [
     {
@@ -58,8 +79,9 @@ module.exports = {
     {
       name: 'gknit-web',
       cwd: path.resolve(__dirname, 'apps/web'),
-      script: 'node_modules/.bin/next',
-      args: 'start -H 127.0.0.1 -p 3000',
+      script: nextBinScript,
+      interpreter: 'node',
+      args: `start -H 127.0.0.1 -p ${webPort}`,
       instances: 1,
       exec_mode: 'fork',
       autorestart: true,
