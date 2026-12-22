@@ -32,9 +32,9 @@ export default async function ContactPage() {
     .join(', ');
 
   return (
-    <section className="bg-cognizant-hex-slate py-16 sm:py-24">
-        <div className="mx-auto max-w-[1200px] px-6">
-          <div className="max-w-[720px] mb-12">
+    <section className="bg-[#f5f5f7] py-10 sm:py-14">
+        <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
+          <div className="max-w-[720px] mb-8">
             <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#0066cc]">
               Contact GKNIT
             </p>
@@ -63,8 +63,8 @@ export default async function ContactPage() {
               </Suspense>
             </div>
 
-            <aside id="direct-contact" className="lg:col-span-4 space-y-5">
-              <div className="rounded-[28px] bg-[#000048] text-white p-7 space-y-6">
+            <aside id="direct-contact" className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+              <div className="rounded-[24px] bg-[#000048] text-white p-6 sm:p-7 space-y-5 shadow-[0_8px_28px_rgba(0,0,72,0.12)]">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#26efe9]">
                     Direct Channels

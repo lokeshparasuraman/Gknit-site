@@ -364,7 +364,7 @@ export function HeroSlidesEditor() {
                   type="text"
                   value={draft.secondaryHref}
                   onChange={(e) => setDraft({ ...draft, secondaryHref: e.target.value })}
-                  placeholder="#experience-lab"
+                  placeholder="/contact"
                   className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] font-mono text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>

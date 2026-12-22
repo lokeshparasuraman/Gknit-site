@@ -49,19 +49,19 @@ if ($env:JWT_SECRET -eq $env:COOKIE_SECRET) {
 }
 
 Write-Host "==> [2/5] Installing dependencies" -ForegroundColor Cyan
-pnpm install --frozen-lockfile
+npm ci
 
 Write-Host "==> [3/5] Generating Prisma client & applying migrations" -ForegroundColor Cyan
-pnpm db:generate
-pnpm db:migrate:deploy
+npm run db:generate
+npm run db:migrate:deploy
 
 if ($RunSeed) {
     Write-Host "==> Seeding initial database records (-RunSeed)" -ForegroundColor Yellow
-    pnpm db:seed
+    npm run db:seed
 }
 
 Write-Host "==> [4/5] Building all packages" -ForegroundColor Cyan
-pnpm build
+npm run build
 
 Write-Host "==> [5/5] Starting production services" -ForegroundColor Cyan
 if (Get-Command pm2 -ErrorAction SilentlyContinue) {
@@ -75,8 +75,8 @@ if (Get-Command pm2 -ErrorAction SilentlyContinue) {
     pm2 status
 } else {
     Write-Host "PM2 not found globally. Run these in two terminals:" -ForegroundColor Yellow
-    Write-Host "  pnpm start:api"
-    Write-Host "  pnpm start:web"
+    Write-Host "  npm run start:api"
+    Write-Host "  npm run start:web"
 }
 
 Write-Host "GKNIT Windows production build complete!" -ForegroundColor Green

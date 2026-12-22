@@ -142,7 +142,7 @@ export function GlobalNavbar({
         tertiaryHeading: 'Industry Tools',
         tertiaryLinks: [
           { label: 'Digital Readiness Assessment', href: '/#readiness-assessment' },
-          { label: 'Live Platform Demos', href: '/#experience-lab' },
+          { label: 'Digital Readiness Check', href: '/#readiness-assessment' },
           { label: 'Speak with an Industry Architect', href: '/contact?intent=industry-consultation' },
         ],
       },
@@ -170,7 +170,7 @@ export function GlobalNavbar({
             ],
         tertiaryHeading: 'Quick Actions',
         tertiaryLinks: [
-          { label: 'Interactive Product Lab', href: '/#experience-lab' },
+          { label: 'All Services', href: '/solutions' },
           { label: 'Custom Software Engineering', href: '/solutions/crm-lead-management#custom-software-development' },
           { label: 'Start a Project (RFP)', href: '/contact?intent=start-project' },
           { label: '+91 9442946688', href: 'tel:+919442946688' },
@@ -747,7 +747,7 @@ export function GlobalNavbar({
             transition={{ duration: 0.22 }}
             onClick={closeAllMenus}
             aria-hidden="true"
-            className="fixed inset-0 top-12 lg:top-11 z-55 bg-[#000048]/32"
+            className="fixed inset-0 top-12 lg:top-11 z-55 bg-black/28 backdrop-blur-sm"
           />
         )}
       </AnimatePresence>

@@ -36,7 +36,7 @@ export function NewsroomClient({ initialItems }: NewsroomClientProps) {
   return (
     <div className="bg-white text-[#1d1d1f]">
       {/* Dark Hero */}
-      <section className="relative overflow-hidden bg-[#000048] text-white py-20 sm:py-28">
+      <section className="relative overflow-hidden bg-[#000048] text-white py-12 sm:py-16">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_60%_0%,rgba(0,113,227,0.22),transparent_60%)]"
@@ -57,18 +57,18 @@ export function NewsroomClient({ initialItems }: NewsroomClientProps) {
       </section>
 
       {/* Filterable News Grid */}
-      <section className="py-16 sm:py-24 bg-[#f4f6f9]">
+      <section className="py-10 sm:py-14 bg-[#f5f5f7]">
         <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
-          <div className="flex flex-wrap gap-2 pb-8 border-b border-black/8">
+          <div className="flex flex-wrap gap-2 pb-6 border-b border-[#d2d2d7]/70">
             {TABS.map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`rounded-full border px-4 py-1.5 text-[13px] font-medium transition-colors ${
                   activeTab === tab
-                    ? 'bg-[#000048] text-white'
-                    : 'bg-white border border-black/8 text-[#1d1d1f] hover:border-[#2f78c4] hover:text-[#0066cc]'
+                    ? 'border-[#0071e3] bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.28)]'
+                    : 'bg-white border-[#d2d2d7] text-[#1d1d1f] hover:border-[#0071e3] hover:text-[#0066cc]'
                 }`}
               >
                 {tab}
@@ -76,12 +76,12 @@ export function NewsroomClient({ initialItems }: NewsroomClientProps) {
             ))}
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-5">
             {filteredItems.map((item) => (
               <article
                 key={item.id}
                 id={item.slug}
-                className="scroll-mt-20 group overflow-hidden rounded-[6px] border border-black/7 bg-white flex flex-col justify-between transition-shadow hover:shadow-[0_18px_48px_rgba(0,0,0,0.07)]"
+                className="scroll-mt-20 group overflow-hidden rounded-2xl border border-[#d2d2d7]/75 bg-white flex flex-col justify-between shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)]"
               >
                 <div>
                   <div className="relative h-[220px] w-full overflow-hidden bg-[#000048]">

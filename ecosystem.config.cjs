@@ -7,9 +7,9 @@
  *   2. `gknit-web` — Next.js 15 App Router frontend (reads WEB_PORT/PORT from .env, default 3001)
  *
  * Commands:
- *   pnpm pm2:start    -> First launch
- *   pnpm pm2:restart  -> Reload after .env or code changes
- *   pnpm pm2:stop     -> Stop both processes
+ *   npm run pm2:start    -> First launch
+ *   npm run pm2:restart  -> Reload after .env or code changes
+ *   npm run pm2:stop     -> Stop both processes
  * ============================================================================
  */
 const fs = require('node:fs');

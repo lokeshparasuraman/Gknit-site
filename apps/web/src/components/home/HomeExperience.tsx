@@ -577,19 +577,19 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
             </AppleButton>
           </Reveal>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7">
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
             {serviceCategories.map((cat, idx) => (
               <CardPopUp
                 key={cat.id}
                 index={idx}
-                className="group relative rounded-[28px] border border-[#000048]/8 bg-white p-3 sm:p-3.5 flex flex-col justify-between shadow-[0_12px_36px_rgba(0,0,72,0.06)] hover:shadow-[0_24px_60px_rgba(0,0,72,0.13)] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5"
+                className="group relative rounded-[24px] border border-[#d2d2d7]/75 bg-white p-3 flex flex-col justify-between shadow-[0_2px_10px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.09)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1"
               >
                 <div>
-                  {/* Inset Rounded 2027 Visual Frame */}
+                  {/* Inset Rounded Visual Frame */}
                   <Link
                     href={`/solutions/${cat.slug}`}
                     prefetch={true}
-                    className="relative block h-[210px] sm:h-[235px] w-full overflow-hidden rounded-[20px] bg-[#000048]"
+                    className="relative block h-[195px] sm:h-[215px] w-full overflow-hidden rounded-[18px] bg-[#000048]"
                   >
                     {cat.heroImageUrl && (
                       <Image
@@ -597,25 +597,25 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
                         alt={cat.name}
                         fill
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                        className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                       />
                     )}
-                    <div className="absolute inset-0 bg-linear-to-t from-[#000048]/45 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-[#000048]/40 via-transparent to-transparent" />
 
-                    {/* Clean Top-Right Service Count Badge (no numbering) */}
-                    <div className="absolute right-4 top-4">
-                      <span className="inline-flex items-center rounded-full bg-white/92 px-3 py-1 text-[11px] font-semibold text-[#1d1d1f] shadow-xs">
+                    {/* Clean Service Count Badge */}
+                    <div className="absolute right-3.5 top-3.5">
+                      <span className="inline-flex items-center rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#1d1d1f] shadow-xs">
                         {cat.services.length} Services
                       </span>
                     </div>
                   </Link>
 
                   {/* Clean Editorial Body */}
-                  <div className="px-3 sm:px-4 pt-5 pb-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0066cc]">
+                  <div className="px-2.5 sm:px-3.5 pt-4 pb-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0066cc]">
                       {cat.tagline}
                     </p>
-                    <h3 className="mt-1.5 text-[23px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-snug text-[#1d1d1f]">
+                    <h3 className="mt-1 text-[21px] sm:text-[24px] font-semibold tracking-[-0.025em] leading-snug text-[#1d1d1f]">
                       <Link
                         href={`/solutions/${cat.slug}`}
                         prefetch={true}
@@ -624,20 +624,20 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
                         {cat.name}
                       </Link>
                     </h3>
-                    <p className="mt-2 text-[14.5px] leading-relaxed text-[#6e6e73]">
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-[#424245]">
                       {cat.description}
                     </p>
 
-                    {/* Tactile Service Chips */}
-                    <div className="mt-5 flex flex-wrap gap-2">
+                    {/* Clean Service Chips */}
+                    <div className="mt-4 flex flex-wrap gap-1.5">
                       {cat.services.map((svc) => (
                         <Link
                           key={svc.id}
                           href={`/solutions/${cat.slug}#${svc.slug}`}
                           prefetch={true}
-                          className="group/chip inline-flex items-center gap-1.5 rounded-full bg-[#f4f6f9] border border-[#000048]/8 px-3 py-1.5 text-[12px] font-medium text-[#1d1d1f] transition-all duration-200 hover:bg-[#000048] hover:text-white hover:border-[#000048]"
+                          className="group/chip inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] px-2.5 py-1 text-[12px] font-medium text-[#1d1d1f] transition-colors duration-150 hover:bg-[#0071e3] hover:text-white hover:border-[#0071e3]"
                         >
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#2f78c4] group-hover/chip:bg-[#26efe9] transition-colors" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#0071e3] group-hover/chip:bg-white transition-colors" />
                           <span>{svc.name}</span>
                         </Link>
                       ))}
@@ -645,8 +645,8 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
                   </div>
                 </div>
 
-                {/* Fresh Studio Footer Bar */}
-                <div className="mt-6 mx-3 sm:mx-4 pt-4 pb-2 border-t border-[#000048]/8 flex flex-wrap items-center justify-between gap-3">
+                {/* Clean Card Footer */}
+                <div className="mt-5 mx-2.5 sm:mx-3.5 pt-3.5 pb-1.5 border-t border-[#e8e8ed] flex flex-wrap items-center justify-between gap-2.5">
                   <Link
                     href={`/solutions/${cat.slug}`}
                     prefetch={true}

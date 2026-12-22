@@ -22,7 +22,7 @@
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@gknit/shared": "workspace:*",
+    "@gknit/shared": "*",
     "@node-rs/argon2": "^2.0.2",
     "@prisma/client": "6.6.0"
   },

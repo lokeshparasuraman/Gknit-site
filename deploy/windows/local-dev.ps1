@@ -7,7 +7,7 @@
 # What this script does:
 #   1. Verifies root .env exists and loads variables into the current session.
 #   2. Ensures dependencies and Prisma Client are ready.
-#   3. Starts both @gknit/api (Fastify) and @gknit/web (Next.js) via pnpm dev.
+#   3. Starts both @gknit/api (Fastify) and @gknit/web (Next.js) via npm run dev.
 # ==============================================================================
 $ErrorActionPreference = "Stop"
 
@@ -24,8 +24,8 @@ Write-Host "==> Starting GKNIT local development servers from $RootDir" -Foregro
 # Install dependencies only if node_modules is missing
 if (-not (Test-Path "node_modules")) {
     Write-Host "==> Installing dependencies..." -ForegroundColor Yellow
-    pnpm install
+    npm install
 }
 
 # Start Fastify API + Next.js Frontend in parallel
-pnpm dev
+npm run dev
