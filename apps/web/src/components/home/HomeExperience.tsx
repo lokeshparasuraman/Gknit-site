@@ -363,13 +363,13 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
       {quickJumpLinks.length >= 3 && (
       <section
         aria-label="Quick page navigation"
-        className="border-y border-[#000048]/10 bg-[#f4f6f9]"
+        className="border-y border-[#d2d2d7] bg-[#f5f5f7]"
       >
         <div className="mx-auto max-w-[1160px] px-4 sm:px-8 py-4 sm:py-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4">
             <div className="flex items-center justify-between lg:justify-start gap-2 shrink-0">
               <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#6e6e73]">
-                <span className="h-2 w-2 rounded-full bg-[#26efe9] ring-2 ring-[#000048]/15" />
+                <span className="h-2 w-2 rounded-full bg-[#0071e3] ring-2 ring-[#0071e3]/15" />
                 Jump to
               </span>
               <span className="text-[11px] font-medium text-[#6e6e73]/75 lg:hidden">

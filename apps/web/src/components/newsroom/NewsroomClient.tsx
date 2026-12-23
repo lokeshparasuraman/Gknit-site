@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { Calendar, Mail, MapPin } from 'lucide-react';
@@ -25,6 +25,23 @@ export function NewsroomClient({ initialItems }: NewsroomClientProps) {
     TABS.includes(initialTab) ? initialTab : 'All'
   );
 
+  // Sync active tab and scroll to specific briefing hash when clicking navbar links
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    setActiveTab(tabParam && TABS.includes(tabParam) ? tabParam : 'All');
+
+    const hashId = typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '';
+    if (hashId) {
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(hashId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+      return () => window.clearTimeout(timer);
+    }
+  }, [searchParams, TABS]);
+
   const filteredItems = useMemo(
     () =>
       activeTab === 'All'
@@ -35,22 +52,22 @@ export function NewsroomClient({ initialItems }: NewsroomClientProps) {
 
   return (
     <div className="bg-white text-[#1d1d1f]">
-      {/* Dark Hero */}
-      <section className="relative overflow-hidden bg-[#000048] text-white py-12 sm:py-16">
+      {/* Compact Apple Hero */}
+      <section className="relative overflow-hidden bg-[#1d1d1f] text-white py-10 sm:py-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_60%_0%,rgba(0,113,227,0.22),transparent_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_60%_0%,rgba(0,113,227,0.2),transparent_60%)]"
         />
         <div className="relative mx-auto max-w-[1160px] px-5 sm:px-8">
-          <div className="max-w-[760px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#26efe9]">
-              GKNIT Newsroom
+          <div className="max-w-[780px]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#2997ff]">
+              Press &amp; Newsroom
             </p>
-            <h1 className="mt-3 display-hero text-[38px] sm:text-[58px] font-semibold text-white">
-              Company announcements &amp; product updates.
+            <h1 className="mt-2.5 display-hero text-[32px] sm:text-[44px] font-semibold text-white">
+              Official announcements &amp; platform updates.
             </h1>
-            <p className="mt-5 body-apple text-[17px] sm:text-[20px] text-white/75">
-              Stay up to date with press releases, launches, and company milestones from Global Knowledge Network Info Technologies.
+            <p className="mt-3 body-apple text-[16px] sm:text-[18px] text-white/75">
+              Verified press releases, product launches, and corporate milestones from Global Knowledge Network Info Technologies.
             </p>
           </div>
         </div>

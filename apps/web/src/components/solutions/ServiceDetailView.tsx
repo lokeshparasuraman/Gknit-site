@@ -73,40 +73,40 @@ export function ServiceDetailView({ category, relatedCategories }: ServiceDetail
 
   return (
     <div className="w-full">
-      {/* 1. CLEAN APPLE HERO + SINGLE FOCUSED SHOWCASE */}
-      <section className={`${theme.heroBg} ${theme.heroText} py-16 sm:py-24`}>
-        <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-          <div className="text-center mx-auto max-w-[760px]">
+      {/* 1. COMPACT APPLE HERO + IMMEDIATE SHOWCASE */}
+      <section className={`${theme.heroBg} ${theme.heroText} pt-8 sm:pt-10 pb-10 sm:pb-12`}>
+        <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
+          <div className="text-center mx-auto max-w-[780px]">
             <p className={`text-[12px] font-semibold uppercase tracking-[0.16em] ${theme.eyebrowColor}`}>
               {category.name}
             </p>
-            <h1 className="mt-3 display-hero text-[36px] sm:text-[54px] lg:text-[62px] font-semibold whitespace-pre-line">
+            <h1 className="mt-2.5 display-hero text-[30px] sm:text-[42px] lg:text-[48px] font-semibold whitespace-pre-line">
               {category.headline}
             </h1>
-            <p className={`mt-4 body-apple text-[17px] sm:text-[20px] ${theme.heroMuted}`}>
+            <p className={`mt-3 body-apple text-[16px] sm:text-[18px] ${theme.heroMuted}`}>
               {category.description}
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <AppleButton
                 href={`/contact?service=${encodeURIComponent(category.slug)}`}
                 variant="primary"
-                size="lg"
+                size="md"
               >
                 Get Started
               </AppleButton>
               <AppleButton
                 href="#capabilities"
                 variant={isDarkHero ? 'secondary-dark' : 'secondary-light'}
-                size="lg"
+                size="md"
               >
                 See Services
               </AppleButton>
             </div>
           </div>
 
-          {/* Single focused visual showcase — uses custom Admin image when set */}
-          <div className="mt-12 sm:mt-14">
+          {/* Single focused visual showcase — visible immediately above the fold */}
+          <div className="mt-7 sm:mt-8">
             {category.slug === 'whatsapp-automation' ? (
               <WhatsAppDemoShowcase />
             ) : category.slug === 'cloud-voice' ? (

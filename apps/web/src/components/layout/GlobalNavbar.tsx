@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { GknitLogo } from '@/components/brand/GknitLogo';
-import type { ServiceCategoryDto } from '@/lib/types';
+import type { NavMenuConfigItem, ServiceCategoryDto } from '@/lib/types';
 import {
   CAREER_OPENINGS,
   ENTERPRISE_INDUSTRIES,
@@ -31,6 +31,7 @@ interface GlobalNavbarProps {
   careerRoles?: CareerRole[];
   insights?: InsightArticle[];
   newsroom?: NewsroomItem[];
+  navMenus?: NavMenuConfigItem[];
 }
 
 interface NavSubLink {
@@ -59,6 +60,7 @@ export function GlobalNavbar({
   careerRoles,
   insights,
   newsroom,
+  navMenus,
 }: GlobalNavbarProps) {
   const liveIndustries = industries ?? ENTERPRISE_INDUSTRIES;
   const liveCareerRoles = careerRoles ?? CAREER_OPENINGS;
@@ -88,7 +90,20 @@ export function GlobalNavbar({
       )
       .slice(0, 6);
 
-    return [
+    const uniqueCareerDepts = Array.from(
+      new Set(liveCareerRoles.map((role) => role.department).filter(Boolean))
+    );
+    const uniqueCareerModes = Array.from(
+      new Set(liveCareerRoles.map((role) => role.workMode).filter(Boolean))
+    );
+    const uniqueInsightCategories = Array.from(
+      new Set(liveInsights.map((art) => art.category).filter(Boolean))
+    );
+    const uniqueNewsroomCategories = Array.from(
+      new Set(liveNewsroom.map((item) => item.category).filter(Boolean))
+    );
+
+    const baseSections: NavMenuSection[] = [
       {
         id: 'industries',
         label: 'Industries',
@@ -101,18 +116,15 @@ export function GlobalNavbar({
             href: `/industries/${ind.slug}`,
           })),
         ],
-        secondaryHeading: 'Transformation Themes',
-        secondaryLinks: [
-          { label: 'Omnichannel Retail & UPI Commerce', href: '/industries/retail-d2c-commerce' },
-          { label: 'Financial Voice & CRM Workflows', href: '/industries/financial-services' },
-          { label: 'Dealer & Field Force Digitization', href: '/industries/manufacturing-distribution' },
-          { label: 'Real-Time Property Lead Engines', href: '/industries/real-estate-infrastructure' },
-        ],
+        secondaryHeading: 'Featured Sectors',
+        secondaryLinks: liveIndustries.slice(0, 4).map((ind) => ({
+          label: ind.name,
+          href: `/industries/${ind.slug}`,
+        })),
         tertiaryHeading: 'Industry Tools',
         tertiaryLinks: [
-          { label: 'Digital Readiness Assessment', href: '/#readiness-assessment' },
           { label: 'Digital Readiness Check', href: '/#readiness-assessment' },
-          { label: 'Speak with an Industry Architect', href: '/contact?intent=industry-consultation' },
+          { label: 'Speak with an Architect', href: '/contact?intent=industry-consultation' },
         ],
       },
       {
@@ -128,19 +140,10 @@ export function GlobalNavbar({
           })),
         ],
         secondaryHeading: 'Featured Capabilities',
-        secondaryLinks:
-          featuredServices.length > 0
-            ? featuredServices
-            : [
-              { label: 'Web & Ecommerce Engineering', href: '/solutions/digital-growth' },
-              { label: 'Official WhatsApp Business API', href: '/solutions/whatsapp-automation' },
-              { label: 'Cloud Telephony & SIP Trunks', href: '/solutions/cloud-voice' },
-              { label: 'LeadMithra CRM Integration', href: '/solutions/crm-lead-management' },
-            ],
+        secondaryLinks: featuredServices,
         tertiaryHeading: 'Quick Actions',
         tertiaryLinks: [
           { label: 'All Services', href: '/solutions' },
-          { label: 'Custom Software Engineering', href: '/solutions/crm-lead-management#custom-software-development' },
           { label: 'Start a Project (RFP)', href: '/contact?intent=start-project' },
           { label: '+91 9442946688', href: 'tel:+919442946688' },
         ],
@@ -153,20 +156,18 @@ export function GlobalNavbar({
         primaryLinks: [
           { label: 'Insights & Research Hub', href: '/insights' },
           ...liveInsights.map((art) => ({
-            label: art.title.length > 52 ? `${art.title.slice(0, 52)}…` : art.title,
+            label: art.title,
             href: `/insights/${art.slug}`,
           })),
         ],
         secondaryHeading: 'Browse by Practice',
-        secondaryLinks: [
-          { label: 'AI & WhatsApp Automation', href: '/insights?category=AI+%26+Automation' },
-          { label: 'Cloud Voice & Telephony', href: '/insights?category=Cloud+Voice' },
-          { label: 'Digital Commerce & Web', href: '/insights?category=Digital+Commerce' },
-          { label: 'CRM & Growth Strategy', href: '/insights?category=CRM+Strategy' },
-        ],
+        secondaryLinks: uniqueInsightCategories.map((cat) => ({
+          label: cat,
+          href: `/insights?category=${encodeURIComponent(cat)}`,
+        })),
         tertiaryHeading: 'Interactive Tools',
         tertiaryLinks: [
-          { label: 'Digital Readiness Assessment', href: '/insights#readiness-assessment' },
+          { label: 'Digital Readiness Check', href: '/insights#readiness-assessment' },
           { label: 'Client Case Highlights', href: '/#case-studies' },
           { label: 'Subscribe to Insights', href: '/#footer-newsletter' },
         ],
@@ -178,16 +179,21 @@ export function GlobalNavbar({
         primaryHeading: 'Careers at GKNIT',
         primaryLinks: [
           { label: 'Explore All Open Roles', href: '/careers#open-roles' },
-          { label: 'Engineering & Full-Stack', href: '/careers?dept=Engineering#open-roles' },
-          { label: 'Automation & WhatsApp API', href: '/careers?dept=Automation+%26+AI#open-roles' },
-          { label: 'Cloud Telephony & SIP', href: '/careers?dept=Cloud+Telephony#open-roles' },
-          { label: 'Design, Media & Growth', href: '/careers?dept=Design+%26+Media#open-roles' },
+          ...liveCareerRoles.slice(0, 5).map((role) => ({
+            label: role.title,
+            href: `/careers?role=${encodeURIComponent(role.slug)}#open-roles`,
+          })),
         ],
-        secondaryHeading: 'Programs & Culture',
+        secondaryHeading: 'Departments & Modes',
         secondaryLinks: [
-          { label: 'Early Careers & Campus Track', href: '/careers#early-careers' },
-          { label: 'Life at GKNIT Dharmapuri HQ', href: '/about' },
-          { label: 'Hybrid & Remote India Roles', href: '/careers?mode=Hybrid+%28Tamil+Nadu%29#open-roles' },
+          ...uniqueCareerDepts.slice(0, 4).map((dept) => ({
+            label: dept,
+            href: `/careers?dept=${encodeURIComponent(dept)}#open-roles`,
+          })),
+          ...uniqueCareerModes.slice(0, 2).map((mode) => ({
+            label: mode,
+            href: `/careers?mode=${encodeURIComponent(mode)}#open-roles`,
+          })),
         ],
         tertiaryHeading: 'Hiring Desk',
         tertiaryLinks: [
@@ -202,12 +208,14 @@ export function GlobalNavbar({
         primaryHeading: 'Newsroom',
         primaryLinks: [
           { label: 'All Newsroom Updates', href: '/newsroom' },
-          { label: 'Press Releases', href: '/newsroom?tab=Press+Release' },
-          { label: 'Product Announcements', href: '/newsroom?tab=Product+Update' },
+          ...uniqueNewsroomCategories.map((cat) => ({
+            label: cat,
+            href: `/newsroom?tab=${encodeURIComponent(cat)}`,
+          })),
         ],
         secondaryHeading: 'Featured Briefings',
         secondaryLinks: liveNewsroom.slice(0, 3).map((item) => ({
-          label: item.title.length > 54 ? `${item.title.slice(0, 54)}…` : item.title,
+          label: item.title,
           href: `/newsroom#${item.slug}`,
         })),
         tertiaryHeading: 'Media & Press',
@@ -240,7 +248,38 @@ export function GlobalNavbar({
         ],
       },
     ];
-  }, [categories]);
+
+    if (!Array.isArray(navMenus)) {
+      return baseSections;
+    }
+
+    const baseMap = new Map(baseSections.map((s) => [s.id, s]));
+    const resolved: NavMenuSection[] = [];
+    for (const cfg of navMenus) {
+      if (!cfg.enabled) continue;
+      const existing = baseMap.get(cfg.id);
+      if (existing) {
+        resolved.push({
+          ...existing,
+          label: cfg.label || existing.label,
+          href: cfg.href || existing.href,
+        });
+      } else {
+        resolved.push({
+          id: cfg.id,
+          label: cfg.label,
+          href: cfg.href,
+          primaryHeading: cfg.label,
+          primaryLinks: [{ label: `Open ${cfg.label}`, href: cfg.href }],
+          secondaryHeading: 'Quick Links',
+          secondaryLinks: [],
+          tertiaryHeading: '',
+          tertiaryLinks: [],
+        });
+      }
+    }
+    return resolved;
+  }, [categories, liveCareerRoles, liveIndustries, liveInsights, liveNewsroom, navMenus]);
 
   const activeDesktopSection = useMemo(
     () => navSections.find((s) => s.id === activeDesktopMenu) ?? null,
@@ -711,86 +750,77 @@ export function GlobalNavbar({
             transition={{ duration: 0.24, ease: APPLE_EASE }}
             className="hidden lg:block fixed top-11 inset-x-0 z-60 border-b border-black/8 bg-[#f8fafc] text-[#1d1d1f] shadow-[0_24px_54px_rgba(0,0,0,0.14)]"
           >
-            <motion.div
-              key={activeDesktopSection.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: APPLE_EASE }}
-              className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 pt-10 pb-12 grid grid-cols-12 gap-8 lg:gap-10"
-            >
-              {/* Primary Column */}
-              <div className="col-span-4">
-                <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
-                  {activeDesktopSection.primaryHeading}
-                </p>
-                <ul className="space-y-2.5">
-                  {activeDesktopSection.primaryLinks.map((item) => (
-                    <li key={`${item.href}-${item.label}`}>
-                      <Link
-                        href={item.href}
-                        onClick={() => handleNavLinkClick(item.href)}
-                        className="block text-[22px] lg:text-[24px] font-semibold tracking-[-0.025em] leading-[1.25] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {(() => {
+              const cols = [
+                {
+                  key: 'primary',
+                  heading: activeDesktopSection.primaryHeading,
+                  links: activeDesktopSection.primaryLinks,
+                },
+                {
+                  key: 'secondary',
+                  heading: activeDesktopSection.secondaryHeading,
+                  links: activeDesktopSection.secondaryLinks,
+                },
+                {
+                  key: 'tertiary',
+                  heading: activeDesktopSection.tertiaryHeading,
+                  links: activeDesktopSection.tertiaryLinks,
+                },
+              ].filter((c) => c.links.length > 0);
 
-              {/* Secondary Column — Same Size as Left */}
-              <div className="col-span-4">
-                <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
-                  {activeDesktopSection.secondaryHeading}
-                </p>
-                <ul className="space-y-2.5">
-                  {activeDesktopSection.secondaryLinks.map((item) => (
-                    <li key={`${item.href}-${item.label}`}>
-                      <Link
-                        href={item.href}
-                        onClick={() => handleNavLinkClick(item.href)}
-                        className="block text-[22px] lg:text-[24px] font-semibold tracking-[-0.025em] leading-[1.25] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              const colWeights = cols.map((c) => {
+                const maxLen = c.links.reduce((m, l) => Math.max(m, l.label.length), c.heading.length);
+                if (maxLen > 34) return 'minmax(0, 2.4fr)';
+                if (maxLen > 22) return 'minmax(0, 1.4fr)';
+                return 'minmax(170px, 1fr)';
+              });
 
-              {/* Tertiary Column — Same Size as Left */}
-              <div className="col-span-4">
-                <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
-                  {activeDesktopSection.tertiaryHeading}
-                </p>
-                <ul className="space-y-2.5">
-                  {activeDesktopSection.tertiaryLinks.map((item) => {
-                    const isExternalProtocol =
-                      item.href.startsWith('tel:') || item.href.startsWith('mailto:');
-                    return (
-                      <li key={`${item.href}-${item.label}`}>
-                        {isExternalProtocol ? (
-                          <a
-                            href={item.href}
-                            className="block text-[22px] lg:text-[24px] font-semibold tracking-[-0.025em] leading-[1.25] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
-                          >
-                            {item.label}
-                          </a>
-                        ) : (
-                          <Link
-                            href={item.href}
-                            onClick={() => handleNavLinkClick(item.href)}
-                            className="block text-[22px] lg:text-[24px] font-semibold tracking-[-0.025em] leading-[1.25] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
-                          >
-                            {item.label}
-                          </Link>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </motion.div>
+              return (
+                <motion.div
+                  key={activeDesktopSection.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: APPLE_EASE }}
+                  style={{ gridTemplateColumns: colWeights.join(' ') }}
+                  className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 pt-7 pb-8 grid gap-8 lg:gap-12 items-start"
+                >
+                  {cols.map((col) => (
+                    <div key={col.key} className="min-w-0">
+                      <p className="text-[12.5px] font-medium text-[#6e6e73] mb-3">
+                        {col.heading}
+                      </p>
+                      <ul className="space-y-2.5">
+                        {col.links.map((item) => {
+                          const isExternalProtocol =
+                            item.href.startsWith('tel:') || item.href.startsWith('mailto:');
+                          return (
+                            <li key={`${item.href}-${item.label}`}>
+                              {isExternalProtocol ? (
+                                <a
+                                  href={item.href}
+                                  className="block text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em] leading-[1.3] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
+                                >
+                                  {item.label}
+                                </a>
+                              ) : (
+                                <Link
+                                  href={item.href}
+                                  onClick={() => handleNavLinkClick(item.href)}
+                                  className="block text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em] leading-[1.3] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
+                                >
+                                  {item.label}
+                                </Link>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </motion.div>
+              );
+            })()}
           </motion.div>
         )}
       </AnimatePresence>

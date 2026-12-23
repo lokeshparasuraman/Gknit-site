@@ -32,6 +32,7 @@ import { SettingsTab } from './SettingsTab';
 import { UsersAuditTab } from './UsersAuditTab';
 import { HeroSlidesEditor } from './HeroSlidesEditor';
 import { HomeSectionsEditor } from './HomeSectionsEditor';
+import { MenusTab } from './MenusTab';
 
 interface AuthMeResponse {
   user: {
@@ -46,6 +47,7 @@ interface AuthMeResponse {
 
 type TabKey =
   | 'home'
+  | 'menus'
   | 'industries'
   | 'services'
   | 'insights'
@@ -57,6 +59,7 @@ type TabKey =
 
 const TAB_DESCRIPTIONS: Record<TabKey, string> = {
   home: 'Edit Hero carousel slides and toggle homepage sections with live preview.',
+  menus: 'Rename, reorder, show/hide, add, or delete top navigation menu links live.',
   industries: 'Add, edit, or delete industry pages displayed on the website.',
   services: 'Add, edit, or delete service categories and individual service cards.',
   insights: 'Publish, edit, or delete Insights articles and research reports.',
@@ -69,6 +72,7 @@ const TAB_DESCRIPTIONS: Record<TabKey, string> = {
 
 const TAB_PREVIEW_ROUTE: Partial<Record<TabKey, string>> = {
   home: '/',
+  menus: '/',
   industries: '/industries',
   services: '/solutions',
   insights: '/insights',
@@ -299,6 +303,7 @@ export function AdminWorkspace() {
     perm: string;
   }> = [
     { key: 'home', label: 'Homepage', shortLabel: 'Home', icon: Home, perm: 'pages:read' },
+    { key: 'menus', label: 'Navigation Menus', shortLabel: 'Menus', icon: FileText, perm: 'pages:read' },
     { key: 'industries', label: 'Industries', shortLabel: 'Industries', icon: Building2, perm: 'pages:read' },
     { key: 'services', label: 'Services', shortLabel: 'Services', icon: Briefcase, perm: 'services:read' },
     { key: 'insights', label: 'Insights', shortLabel: 'Insights', icon: Sparkles, perm: 'pages:read' },
@@ -603,6 +608,7 @@ export function AdminWorkspace() {
                     <HomeSectionsEditor />
                   </div>,
                 ],
+                ['menus', <MenusTab key="menus" />],
                 ['industries', <CareersIndustriesTab key="industries" mode="industries" />],
                 ['services', <ServicesTab key="services" />],
                 ['insights', <InsightsNewsroomTab key="insights" mode="insights" />],

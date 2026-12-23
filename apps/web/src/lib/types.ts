@@ -144,6 +144,13 @@ export interface CaseStudyDto {
   serviceCategory?: { id: string; name: string; slug: string } | null;
 }
 
+export interface NavMenuConfigItem {
+  id: string;
+  label: string;
+  href: string;
+  enabled: boolean;
+}
+
 export interface PublicBootstrapData {
   companySettings: CompanySettingsDto;
   socialLinks: SocialLinkDto[];
@@ -159,5 +166,6 @@ export interface PublicBootstrapData {
     newsroom?: NewsroomItem[] | null;
     heroSlides?: HeroSlideItem[] | null;
     homeSections?: HomeSectionConfig[] | null;
+    navMenus?: NavMenuConfigItem[] | null;
   };
 }

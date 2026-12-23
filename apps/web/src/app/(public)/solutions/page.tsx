@@ -20,21 +20,21 @@ export default async function SolutionsIndexPage() {
 
   return (
     <div className="bg-cognizant-hex-light text-[#1d1d1f]">
-      <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
-          <div className="mx-auto max-w-[680px] text-center">
+      <section className="pt-8 sm:pt-10 pb-12 sm:pb-14">
+        <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
+          <div className="mx-auto max-w-[740px] text-center">
             <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#0066cc]">
-              Our Services
+              Services &amp; Capabilities
             </p>
-            <h1 className="mt-3 display-hero text-[38px] sm:text-[54px] font-semibold text-[#1d1d1f]">
-              Simple tools. Real business growth.
+            <h1 className="mt-2.5 display-hero text-[32px] sm:text-[44px] font-semibold text-[#1d1d1f]">
+              Integrated platforms built for measurable growth.
             </h1>
-            <p className="mt-4 body-apple text-[17px] sm:text-[19px] text-[#6e6e73]">
-              Everything you need—from websites and WhatsApp automation to cloud calling and CRM—built to bring you more customers.
+            <p className="mt-3 body-apple text-[16px] sm:text-[18px] text-[#6e6e73]">
+              Web engineering, official WhatsApp automation, cloud voice infrastructure, and CRM systems unified under one technology partner.
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {bootstrap.serviceCategories.map((cat) => (
               <div
                 key={cat.id}

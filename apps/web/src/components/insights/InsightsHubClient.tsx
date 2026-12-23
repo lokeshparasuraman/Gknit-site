@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -28,6 +28,12 @@ export function InsightsHubClient({ initialArticles }: InsightsHubClientProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>(validInitial);
   const [query, setQuery] = useState('');
 
+  // Keep active category filter synced when navigating via navbar dropdown links
+  useEffect(() => {
+    const catParam = searchParams.get('category');
+    setSelectedCategory(catParam && CATEGORIES.includes(catParam) ? catParam : 'All');
+  }, [searchParams, CATEGORIES]);
+
   const featuredArticle = articles.find((a) => a.featured) ?? articles[0];
 
   const filteredArticles = useMemo(() => {
@@ -47,17 +53,17 @@ export function InsightsHubClient({ initialArticles }: InsightsHubClientProps) {
   return (
     <div className="bg-white text-[#1d1d1f]">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-[#000048] text-white py-20 sm:py-28">
+      <section className="relative overflow-hidden bg-[#1d1d1f] text-white py-10 sm:py-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_0%,rgba(0,113,227,0.24),transparent_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_0%,rgba(0,113,227,0.22),transparent_60%)]"
         />
         <div className="relative mx-auto max-w-[1160px] px-5 sm:px-8">
-          <div className="max-w-[760px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#26efe9]">
-              GKNIT Insights &amp; Research
+          <div className="max-w-[780px]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#2997ff]">
+              Insights &amp; Perspectives
             </p>
-            <h1 className="mt-3 display-hero text-[38px] sm:text-[58px] font-semibold text-white">
+            <h1 className="mt-2.5 display-hero text-[32px] sm:text-[44px] font-semibold text-white">
               Practical perspectives on connected business technology.
             </h1>
             <p className="mt-5 body-apple text-[17px] sm:text-[20px] text-white/75">

@@ -119,6 +119,17 @@ const updateHomeSectionsSchema = z.object({
   items: z.array(homeSectionSchema).max(20),
 });
 
+const navMenuItemSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  label: z.string().trim().min(1).max(60),
+  href: z.string().trim().min(1).max(200),
+  enabled: z.boolean().default(true),
+});
+
+const updateNavMenusSchema = z.object({
+  items: z.array(navMenuItemSchema).max(16),
+});
+
 const updateHeroSlidesSchema = z.object({
   items: z.array(heroSlideSchema).min(1).max(12),
 });
@@ -181,6 +192,7 @@ export async function readSiteModules(prisma: PrismaClient) {
   const newsroomSection = page?.sections.find((s) => s.sectionKey === 'newsroom');
   const heroSlidesSection = page?.sections.find((s) => s.sectionKey === 'hero_slides');
   const homeSectionsSection = page?.sections.find((s) => s.sectionKey === 'home_sections');
+  const navMenusSection = page?.sections.find((s) => s.sectionKey === 'nav_menus');
 
   const careersMeta = careersSection?.metadata as { items?: unknown[] } | null | undefined;
   const industriesMeta = industriesSection?.metadata as { items?: unknown[] } | null | undefined;
@@ -188,6 +200,7 @@ export async function readSiteModules(prisma: PrismaClient) {
   const newsroomMeta = newsroomSection?.metadata as { items?: unknown[] } | null | undefined;
   const heroSlidesMeta = heroSlidesSection?.metadata as { items?: unknown[] } | null | undefined;
   const homeSectionsMeta = homeSectionsSection?.metadata as { items?: unknown[] } | null | undefined;
+  const navMenusMeta = navMenusSection?.metadata as { items?: unknown[] } | null | undefined;
 
   return {
     careersRoles: Array.isArray(careersMeta?.items) ? careersMeta.items : null,
@@ -196,6 +209,7 @@ export async function readSiteModules(prisma: PrismaClient) {
     newsroom: Array.isArray(newsroomMeta?.items) ? newsroomMeta.items : null,
     heroSlides: Array.isArray(heroSlidesMeta?.items) ? heroSlidesMeta.items : null,
     homeSections: Array.isArray(homeSectionsMeta?.items) ? homeSectionsMeta.items : null,
+    navMenus: Array.isArray(navMenusMeta?.items) ? navMenusMeta.items : null,
   };
 }
 
@@ -556,6 +570,63 @@ export async function registerAdminSiteModuleRoutes(
           enabledCount: parsed.data.items.filter((i) => i.enabled).length,
           totalCount: parsed.data.items.length,
         },
+        request,
+      });
+
+      return { items: parsed.data.items };
+    }
+  );
+
+  app.put(
+    '/api/v1/admin/site-modules/nav-menus',
+    {
+      preHandler: [guards.requirePermission('pages:write')],
+      schema: {
+        tags: ['Admin Site Modules'],
+        summary: 'Save top navigation menu configuration to PostgreSQL',
+      },
+    },
+    async (request, reply) => {
+      const parsed = updateNavMenusSchema.safeParse(request.body);
+      if (!parsed.success) {
+        return reply.code(400).send({
+          error: 'ValidationError',
+          message: 'Please check the navigation menu entries and try again.',
+          details: parsed.error.flatten().fieldErrors,
+        });
+      }
+
+      const page = await ensureSiteModulesPage(prisma);
+      const metadata = { items: parsed.data.items } as unknown as Prisma.InputJsonValue;
+
+      await prisma.pageSection.upsert({
+        where: {
+          pageId_sectionKey: {
+            pageId: page.id,
+            sectionKey: 'nav_menus',
+          },
+        },
+        update: {
+          title: 'Navigation Menus',
+          metadata,
+          isVisible: true,
+        },
+        create: {
+          pageId: page.id,
+          sectionKey: 'nav_menus',
+          title: 'Navigation Menus',
+          metadata,
+          displayOrder: 7,
+          isVisible: true,
+        },
+      });
+
+      await recordAuditLog(prisma, {
+        actorUserId: request.authUser!.id,
+        action: 'site_modules.nav_menus_update',
+        entityType: 'page_section',
+        entityId: page.id,
+        newValues: { count: parsed.data.items.length },
         request,
       });
 

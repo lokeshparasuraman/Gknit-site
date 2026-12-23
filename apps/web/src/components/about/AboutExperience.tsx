@@ -214,7 +214,7 @@ export function AboutExperience({ bootstrap, page }: AboutExperienceProps) {
           2. INTERACTIVE "ONE CONNECTED BACKBONE" ECOSYSTEM EXPLORER
       ===================================================================== */}
       {activeCategory && (
-        <section className="bg-cognizant-hex-light py-20 sm:py-28">
+        <section className="bg-cognizant-hex-light py-12 sm:py-16">
           <div className="mx-auto max-w-[1160px] px-6">
             <Reveal>
               <div className="max-w-[740px]">
@@ -354,7 +354,7 @@ export function AboutExperience({ bootstrap, page }: AboutExperienceProps) {
       {/* =====================================================================
           3. ASYMMETRIC EDITORIAL BENTO — PHILOSOPHY & PRINCIPLES
       ===================================================================== */}
-      <section className="bg-cognizant-hex-slate py-20 sm:py-28">
+      <section className="bg-cognizant-hex-slate py-12 sm:py-16">
         <div className="mx-auto max-w-[1160px] px-6">
           <Reveal>
             <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#0066cc]">
@@ -460,7 +460,7 @@ export function AboutExperience({ bootstrap, page }: AboutExperienceProps) {
       {/* =====================================================================
           4. INTERACTIVE DELIVERY LIFECYCLE
       ===================================================================== */}
-      <section id="how-we-work" className="bg-white py-20 sm:py-28 scroll-mt-16">
+      <section id="how-we-work" className="bg-white py-12 sm:py-16 scroll-mt-16">
         <div className="mx-auto max-w-[1160px] px-6">
           <Reveal>
             <div className="max-w-[720px]">
@@ -485,21 +485,21 @@ export function AboutExperience({ bootstrap, page }: AboutExperienceProps) {
                     onClick={() => setActiveStageIdx(idx)}
                     className={`w-full text-left rounded-2xl p-5 border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4] ${
                       isActive
-                        ? 'bg-[#000048] text-white border-[#000048] shadow-lg'
-                        : 'bg-[#f4f6f9] text-[#1d1d1f] border-transparent hover:bg-[#ebebef]'
+                        ? 'bg-[#1d1d1f] text-white border-[#1d1d1f] shadow-lg'
+                        : 'bg-[#f5f5f7] text-[#1d1d1f] border-[#d2d2d7] hover:bg-[#e5e5ea]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span
                         className={`text-[11px] font-semibold tracking-[0.14em] ${
-                          isActive ? 'text-[#26efe9]' : 'text-[#86868b]'
+                          isActive ? 'text-[#2997ff]' : 'text-[#86868b]'
                         }`}
                       >
                         STAGE {stage.step}
                       </span>
                       <span
                         className={`h-2 w-2 rounded-full transition-colors ${
-                          isActive ? 'bg-[#26efe9]' : 'bg-black/15'
+                          isActive ? 'bg-[#2997ff]' : 'bg-black/15'
                         }`}
                       />
                     </div>
@@ -600,7 +600,7 @@ export function AboutExperience({ bootstrap, page }: AboutExperienceProps) {
       {/* =====================================================================
           6. HEADQUARTERS & DIRECT PRESENCE CARD + CLOSING CTA
       ===================================================================== */}
-      <section className="bg-cognizant-hex-dark text-white py-20 sm:py-28">
+      <section className="bg-cognizant-hex-dark text-white py-12 sm:py-16">
         <div className="mx-auto max-w-[1120px] px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7">

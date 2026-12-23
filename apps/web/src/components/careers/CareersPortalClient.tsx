@@ -115,16 +115,24 @@ export function CareersPortalClient({ initialRoles }: CareersPortalClientProps) 
     }
   }, [initialRoleSlug, roles]);
 
-  // Sync filters and scroll to target section whenever navbar query params or hash change
+  // Sync filters, selected role, and scroll target whenever navbar query params or hash change
   useEffect(() => {
     const deptParam = searchParams.get('dept');
     const modeParam = searchParams.get('mode');
+    const roleParam = searchParams.get('role');
 
     setSelectedDept(deptParam && DEPARTMENTS.includes(deptParam) ? deptParam : 'All');
     setSelectedMode(modeParam && WORK_MODES.includes(modeParam) ? modeParam : 'All Modes');
 
+    if (roleParam) {
+      const matched = roles.find((r) => r.slug === roleParam);
+      if (matched) {
+        setApplyingRole(matched);
+      }
+    }
+
     const hashId = typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '';
-    const targetId = hashId || (deptParam || modeParam ? 'open-roles' : '');
+    const targetId = hashId || (deptParam || modeParam || roleParam ? 'open-roles' : '');
 
     if (targetId) {
       const timer = window.setTimeout(() => {
@@ -135,7 +143,7 @@ export function CareersPortalClient({ initialRoles }: CareersPortalClientProps) 
       }, 80);
       return () => window.clearTimeout(timer);
     }
-  }, [searchParams, DEPARTMENTS, WORK_MODES]);
+  }, [searchParams, DEPARTMENTS, WORK_MODES, roles]);
 
   // Lock background page scroll (desktop + iOS/Android) while modal is open
   useEffect(() => {
@@ -334,28 +342,28 @@ export function CareersPortalClient({ initialRoles }: CareersPortalClientProps) 
 
   return (
     <div className="bg-white text-[#1d1d1f]">
-      {/* Dark Hero */}
-      <section className="relative overflow-hidden bg-[#000048] text-white py-20 sm:py-28">
+      {/* Compact Apple Hero */}
+      <section className="relative overflow-hidden bg-[#1d1d1f] text-white py-10 sm:py-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_0%,rgba(0,113,227,0.24),transparent_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_0%,rgba(0,113,227,0.2),transparent_60%)]"
         />
         <div className="relative mx-auto max-w-[1160px] px-5 sm:px-8">
           <div className="max-w-[780px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#26efe9]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#2997ff]">
               Careers at GKNIT India
             </p>
-            <h1 className="mt-3 display-hero text-[38px] sm:text-[58px] font-semibold text-white">
+            <h1 className="mt-2.5 display-hero text-[32px] sm:text-[44px] font-semibold text-white">
               Engineer systems that power real businesses every day.
             </h1>
-            <p className="mt-5 body-apple text-[17px] sm:text-[20px] text-white/75">
+            <p className="mt-3 body-apple text-[16px] sm:text-[18px] text-white/75">
               Join a focused engineering, automation, cloud telephony, and design team building modern digital infrastructure from Dharmapuri, Tamil Nadu and across India.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <AppleButton href="#open-roles" variant="primary" size="lg">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <AppleButton href="#open-roles" variant="primary" size="md">
                 View Open Roles ({roles.length})
               </AppleButton>
-              <AppleButton href="#early-careers" variant="glass-dark" size="lg">
+              <AppleButton href="#early-careers" variant="glass-dark" size="md">
                 Early Careers &amp; Campus
               </AppleButton>
             </div>
@@ -364,7 +372,7 @@ export function CareersPortalClient({ initialRoles }: CareersPortalClientProps) 
       </section>
 
       {/* Interactive Job Board */}
-      <section id="open-roles" className="scroll-mt-16 py-16 sm:py-24 bg-white">
+      <section id="open-roles" className="scroll-mt-16 py-10 sm:py-14 bg-white">
         <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-black/8">
             <div>
@@ -399,7 +407,7 @@ export function CareersPortalClient({ initialRoles }: CareersPortalClientProps) 
                   onClick={() => setSelectedDept(dept)}
                   className={`rounded-full px-4 py-1.5 text-[12px] sm:text-[13px] font-medium transition-colors ${
                     selectedDept === dept
-                      ? 'bg-[#000048] text-white'
+                      ? 'bg-[#1d1d1f] text-white'
                       : 'bg-[#f4f6f9] text-[#1d1d1f] hover:bg-[#e8e8ed]'
                   }`}
                 >
@@ -523,7 +531,7 @@ export function CareersPortalClient({ initialRoles }: CareersPortalClientProps) 
       {/* Early Careers & General Application */}
       <section
         id="early-careers"
-        className="scroll-mt-16 bg-cognizant-hex-slate py-20 sm:py-24 border-t border-black/6"
+        className="scroll-mt-16 bg-cognizant-hex-slate py-12 sm:py-16 border-t border-[#d2d2d7]"
       >
         <div
           id="apply-general"
