@@ -171,27 +171,31 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
       {/* =====================================================================
           1.ENTERPRISE HERO CAROUSEL × PRECISION UI
       ===================================================================== */}
-      <section className="relative min-h-[480px] lg:min-h-[calc(100dvh-44px)] lg:max-h-[600px] bg-black text-white flex flex-col justify-between overflow-hidden">
-        {/* Background photography with smooth crossfade */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentSlide.id}
-            initial={{ opacity: 0, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: APPLE_EASE }}
-            className="absolute inset-0 pointer-events-none select-none"
-          >
-            <Image
-              src={currentSlide.imageUrl}
-              alt={currentSlide.title}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center blur-[3px] scale-[1.04] brightness-[0.72]"
-            />
-          </motion.div>
-        </AnimatePresence>
+      <section className="relative min-h-[480px] lg:min-h-[calc(100dvh-44px)] lg:max-h-[600px] bg-[#1d1d1f] text-white flex flex-col justify-between overflow-hidden">
+        {/* Background photography — all slides mounted & stacked so transitions never flash black */}
+        <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+          {heroSlides.map((slide, idx) => {
+            const isActive = idx === activeSlide;
+            return (
+              <div
+                key={slide.id}
+                aria-hidden={!isActive}
+                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                  isActive ? 'opacity-100 z-[1]' : 'opacity-0 z-0'
+                }`}
+              >
+                <Image
+                  src={slide.imageUrl}
+                  alt={slide.title}
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover object-center blur-[3px] scale-[1.04] brightness-[0.72]"
+                />
+              </div>
+            );
+          })}
+        </div>
 
         {/* Main Hero Content — cleanly centered above the fold with zero wasted space */}
         <div className="relative z-10 mx-auto w-full max-w-[1160px] px-5 sm:px-8 py-10 sm:py-12 flex-1 flex flex-col justify-center">
@@ -201,7 +205,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.7, ease: APPLE_EASE }}
+              transition={{ duration: 0.4, ease: APPLE_EASE }}
               className="max-w-[740px]"
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/8 backdrop-blur-md px-3.5 py-1 text-[12px] font-medium tracking-[0.02em] text-[#5ac8fa]">
@@ -230,7 +234,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
         </div>
 
         {/* Hero Carousel Controls & Interactive Slide Tabs */}
-        <div className="relative z-10 border-t border-white/12 bg-[#000033]/70 backdrop-blur-xl">
+        <div className="relative z-10 border-t border-white/20 bg-white/10 backdrop-blur-lg">
           <div className="mx-auto max-w-[1200px] px-5 sm:px-8 py-3 sm:py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             {/* Slide Selector Track */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 flex-1 min-w-0">

@@ -6,10 +6,8 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
-  Check,
   ChevronLeft,
   ChevronRight,
-  Globe,
   Search,
   User,
   X,
@@ -20,7 +18,6 @@ import {
   CAREER_OPENINGS,
   ENTERPRISE_INDUSTRIES,
   ENTERPRISE_INSIGHTS,
-  GLOBAL_REGIONS,
   NEWSROOM_ITEMS,
   type CareerRole,
   type EnterpriseIndustry,
@@ -55,7 +52,6 @@ interface NavMenuSection {
 }
 
 const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
-const REGION_STORAGE_KEY = 'gknit_selected_region';
 
 export function GlobalNavbar({
   categories,
@@ -72,8 +68,6 @@ export function GlobalNavbar({
   const [scrolled, setScrolled] = useState(false);
   const [activeDesktopMenu, setActiveDesktopMenu] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [regionOpen, setRegionOpen] = useState(false);
-  const [selectedRegionCode, setSelectedRegionCode] = useState<string>('IN-EN');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSubmenuId, setMobileSubmenuId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -82,32 +76,6 @@ export function GlobalNavbar({
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastFocusAtRef = useRef<number>(0);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
-      if (saved && GLOBAL_REGIONS.some((r) => r.code === saved)) {
-        setSelectedRegionCode(saved);
-      }
-    } catch {
-      // Ignore storage access errors in restricted modes
-    }
-  }, []);
-
-  const handleSelectRegion = useCallback((code: string) => {
-    setSelectedRegionCode(code);
-    try {
-      window.localStorage.setItem(REGION_STORAGE_KEY, code);
-    } catch {
-      // Ignore storage access errors
-    }
-    setRegionOpen(false);
-  }, []);
-
-  const currentRegion = useMemo(
-    () => GLOBAL_REGIONS.find((r) => r.code === selectedRegionCode) ?? GLOBAL_REGIONS[0],
-    [selectedRegionCode]
-  );
 
   // Cognizant.com/in/en enterprise navigation architecture delivered in Apple.com frosted curtains
   const navSections = useMemo<NavMenuSection[]>(() => {
@@ -302,7 +270,6 @@ export function GlobalNavbar({
     }
     setActiveDesktopMenu(null);
     setSearchOpen(false);
-    setRegionOpen(false);
     setMobileOpen(false);
     setMobileSubmenuId(null);
   }, [clearTimers]);
@@ -355,13 +322,11 @@ export function GlobalNavbar({
       // If a menu is already open, switch immediately; otherwise require 160ms deliberate hover intent
       if (activeDesktopMenu !== null) {
         setSearchOpen(false);
-        setRegionOpen(false);
         setActiveDesktopMenu(id);
       } else {
         openTimerRef.current = setTimeout(() => {
           if (typeof document !== 'undefined' && !document.hasFocus()) return;
           setSearchOpen(false);
-          setRegionOpen(false);
           setActiveDesktopMenu(id);
           openTimerRef.current = null;
         }, 160);
@@ -375,7 +340,6 @@ export function GlobalNavbar({
     const onBlur = () => {
       clearTimers();
       setActiveDesktopMenu(null);
-      setRegionOpen(false);
     };
     const onFocus = () => {
       lastFocusAtRef.current = Date.now();
@@ -432,7 +396,6 @@ export function GlobalNavbar({
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setActiveDesktopMenu(null);
-        setRegionOpen(false);
         setMobileOpen(false);
         setSearchOpen((prev) => !prev);
       }
@@ -528,7 +491,7 @@ export function GlobalNavbar({
     };
   }, [query, categories]);
 
-  const anyDesktopOverlayOpen = Boolean(activeDesktopSection) || searchOpen || regionOpen;
+  const anyDesktopOverlayOpen = Boolean(activeDesktopSection) || searchOpen;
   const anyOverlayOpen = anyDesktopOverlayOpen || mobileOpen;
 
   const barBg = anyOverlayOpen
@@ -645,7 +608,7 @@ export function GlobalNavbar({
             })}
           </ul>
 
-          {/* Right slot: Search + Region Selector (IN-EN) + Apple 2-Line Hamburger */}
+          {/* Right slot: Search + Account + Apple 2-Line Hamburger */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <motion.button
               type="button"
@@ -658,7 +621,6 @@ export function GlobalNavbar({
               transition={{ duration: 0.16 }}
               onClick={() => {
                 setActiveDesktopMenu(null);
-                setRegionOpen(false);
                 setMobileOpen(false);
                 setMobileSubmenuId(null);
                 setSearchOpen((prev) => !prev);
@@ -675,33 +637,6 @@ export function GlobalNavbar({
               )}
             </motion.button>
 
-            <motion.button
-              type="button"
-              animate={{
-                opacity: mobileOpen ? 0 : 0.85,
-                scale: mobileOpen ? 0.92 : 1,
-                pointerEvents: mobileOpen ? 'none' : 'auto',
-              }}
-              whileHover={{ opacity: 1 }}
-              transition={{ duration: 0.16 }}
-              onClick={() => {
-                setActiveDesktopMenu(null);
-                setSearchOpen(false);
-                setMobileOpen(false);
-                setMobileSubmenuId(null);
-                setRegionOpen((prev) => !prev);
-              }}
-              aria-label="Select Country or Region"
-              aria-expanded={regionOpen}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium tracking-[-0.01em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4] ${regionOpen
-                  ? 'bg-[#000048] text-white'
-                  : 'text-[#1d1d1f]/80 hover:bg-black/[0.045] hover:text-[#1d1d1f]'
-                }`}
-            >
-              <Globe className="h-[13.5px] w-[13.5px] stroke-[1.8]" />
-              <span className="hidden sm:inline">{currentRegion.code}</span>
-            </motion.button>
-
             <Link
               href="/account"
               aria-label="Account & Profile"
@@ -716,7 +651,6 @@ export function GlobalNavbar({
               type="button"
               onClick={() => {
                 setSearchOpen(false);
-                setRegionOpen(false);
                 setActiveDesktopMenu(null);
                 if (mobileOpen) {
                   setMobileOpen(false);
@@ -1088,77 +1022,6 @@ export function GlobalNavbar({
       </AnimatePresence>
 
       {/* =====================================================================
-          APPLE.COM STYLE REGION & DELIVERY DESK CURTAIN (Cognizant IN-EN Portal)
-      ===================================================================== */}
-      <AnimatePresence>
-        {regionOpen && (
-          <motion.div
-            key="region-curtain"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.24, ease: APPLE_EASE }}
-            className="fixed top-12 lg:top-11 inset-x-0 z-60 max-h-[calc(100dvh-48px)] overflow-y-auto border-b border-black/8 bg-[#f8fafc] text-[#1d1d1f] shadow-[0_24px_54px_rgba(0,0,0,0.14)]"
-          >
-            <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-8 sm:py-10">
-              <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-6 border-b border-black/8">
-                <div>
-                  <p className="text-[12px] text-[#6e6e73]">Global Locations &amp; Delivery Desks</p>
-                  <h2 className="mt-1 text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#1d1d1f]">
-                    Select your region
-                  </h2>
-                </div>
-                <p className="text-[12px] text-[#6e6e73]">
-                  Active portal: <strong className="text-[#1d1d1f]">{currentRegion.label}</strong> ·{' '}
-                  {currentRegion.currency}
-                </p>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                {GLOBAL_REGIONS.map((region) => {
-                  const isSelected = region.code === currentRegion.code;
-                  return (
-                    <button
-                      key={region.code}
-                      type="button"
-                      onClick={() => handleSelectRegion(region.code)}
-                      className={`text-left rounded-2xl border p-4 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4] ${isSelected
-                          ? 'border-[#2f78c4] bg-[#2f78c4]/5'
-                          : 'border-black/8 bg-white hover:border-black/20'
-                        }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0066cc]">
-                          {region.code}
-                        </span>
-                        {isSelected && (
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2f78c4] text-white">
-                            <Check className="h-3 w-3 stroke-[2.5]" />
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-2 text-[15px] font-semibold text-[#1d1d1f]">
-                        {region.label}
-                      </p>
-                      <p className="mt-1 text-[12px] text-[#6e6e73] leading-relaxed">
-                        {region.description}
-                      </p>
-                      <div className="mt-3 pt-2.5 border-t border-black/6 text-[11px] text-[#6e6e73] space-y-0.5">
-                        <p className="font-medium text-[#1d1d1f]">{region.hub}</p>
-                        <p>
-                          {region.timezone} · {region.currency}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* =====================================================================
           APPLE.COM FULL-SCREEN MOBILE & TABLET MENU WITH SMOOTH DRILL-DOWN
       ===================================================================== */}
       <AnimatePresence>
@@ -1206,20 +1069,6 @@ export function GlobalNavbar({
                     </ul>
 
                     <div className="mt-8 pt-6 border-t border-black/8 space-y-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMobileOpen(false);
-                          setRegionOpen(true);
-                        }}
-                        className="inline-flex items-center gap-2 rounded-full border border-black/12 bg-white px-4 py-2 text-[13px] font-medium text-[#1d1d1f]"
-                      >
-                        <Globe className="h-4 w-4 text-[#0066cc]" />
-                        <span>
-                          {currentRegion.label} ({currentRegion.code})
-                        </span>
-                      </button>
-
                       <div className="flex flex-wrap gap-3 pt-2">
                         <Link
                           href="/contact"
