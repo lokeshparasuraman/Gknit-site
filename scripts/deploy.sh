@@ -78,14 +78,17 @@ if [[ "$RUN_SEED" == "true" ]]; then
 fi
 
 echo "==> [5/7] Checking build outputs (API + Web)"
-if [[ "$FORCE_BUILD" == "true" ]] \
-  || [[ ! -f "packages/shared/dist/index.js" ]] \
+if [[ "$FORCE_BUILD" == "true" ]]; then
+  echo "    --force-build set — clearing old build/cache folders"
+  rm -rf apps/web/.next apps/api/dist packages/shared/dist
+  npm run build
+elif [[ ! -f "packages/shared/dist/index.js" ]] \
   || [[ ! -f "apps/api/dist/server.js" ]] \
   || [[ ! -f "apps/web/.next/BUILD_ID" ]]; then
-  echo "    Build files missing (or --force-build set) — running npm run build"
+  echo "    Build files missing — running npm run build"
   npm run build
 else
-  echo "    Build files already exist — skipping rebuild (pass --force-build to rebuild)"
+  echo "    Build files already exist — skipping rebuild (pass --force-build to clean & rebuild)"
 fi
 
 echo "==> [6/7] Starting or restarting API & Web via PM2"
