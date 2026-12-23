@@ -177,7 +177,7 @@ export function SiteFooter({ company, categories, socialLinks, industries }: Sit
   };
 
   return (
-    <footer className="relative bg-[#000048] text-white">
+    <footer className="relative bg-[#1d1d1f] text-white border-t border-white/15">
       <div className="mx-auto max-w-[1220px] px-6 sm:px-8 pt-10 sm:pt-12 pb-8">
         {/* Desktop & Tablet Compact Balanced 5-Column Layout */}
         <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-12 gap-y-8 gap-x-6 items-start">
@@ -358,12 +358,12 @@ export function SiteFooter({ company, categories, socialLinks, industries }: Sit
             type="button"
             onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })}
             aria-label="Back to top"
-            className="group inline-flex items-stretch overflow-hidden rounded-[6px] shadow-[0_4px_14px_rgba(0,0,0,0.22)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#26efe9]"
+            className="group inline-flex items-center overflow-hidden rounded-full border border-white/25 bg-[#2c2c2e] shadow-[0_4px_14px_rgba(0,0,0,0.28)] hover:bg-[#3a3a3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
           >
-            <span className="flex items-center bg-[#7396D4] px-3.5 py-2 text-[12.5px] font-semibold tracking-[-0.01em] text-white transition-colors duration-150 group-hover:bg-[#5E82C6]">
+            <span className="flex items-center px-4 py-2 text-[12.5px] font-medium tracking-[-0.01em] text-white">
               Back to top
             </span>
-            <span className="flex items-center justify-center bg-[#6185C9] px-2.5 py-2 text-white transition-colors duration-150 group-hover:bg-[#4F74BC]">
+            <span className="flex items-center justify-center border-l border-white/20 px-3 py-2 text-white">
               <svg
                 viewBox="0 0 16 14"
                 className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5"

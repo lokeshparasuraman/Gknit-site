@@ -381,8 +381,7 @@ export function AboutExperience({ bootstrap, page }: AboutExperienceProps) {
               </div>
 
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[12px] font-medium text-[#26efe9]">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center rounded-full bg-white/10 px-3.5 py-1.5 text-[12px] font-medium text-[#2997ff]">
                   Why GKNIT Exists
                 </span>
                 <p className="mt-6 text-[19px] sm:text-[22px] leading-[1.45] text-white/90 font-normal">

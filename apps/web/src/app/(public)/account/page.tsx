@@ -595,10 +595,10 @@ export default function AccountPage() {
   return (
     <div className="min-h-[84vh] bg-white pt-16 pb-16">
       {/* Clean Enterprise Header Band */}
-      <div className="border-b border-[#e5e7eb] bg-[#fafafa]">
+      <div className="border-b border-[#d2d2d7] bg-[#f5f5f7]/70">
         <div className="mx-auto max-w-[1140px] px-5 sm:px-8 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="h-12 w-12 shrink-0 rounded-lg bg-[#1d1d1f] text-white flex items-center justify-center text-[15px] font-semibold tracking-wide">
+            <div className="h-12 w-12 shrink-0 rounded-2xl bg-[#1d1d1f] text-white flex items-center justify-center text-[15px] font-semibold tracking-wide shadow-sm">
               {initials}
             </div>
             <div className="min-w-0">
@@ -615,7 +615,7 @@ export default function AccountPage() {
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto rounded-lg border border-[#d4d4d8] bg-white px-4 py-2 text-[13px] font-medium text-[#1d1d1f] hover:bg-[#f4f4f5] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto rounded-full border border-[#86868b] bg-white px-5 py-2 text-[13px] font-medium text-[#1d1d1f] hover:bg-[#1d1d1f] hover:text-white hover:border-[#1d1d1f] transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -638,18 +638,18 @@ export default function AccountPage() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left: Clean Editorial Personal Information Form (no heavy card wrapper) */}
+          {/* Left: Clean Editorial Personal Information Form */}
           <form onSubmit={handleSaveProfile} className="lg:col-span-6 space-y-5">
-            <div className="border-b border-[#e5e7eb] pb-3">
+            <div className="border-b border-[#d2d2d7] pb-3">
               <h2 className="text-[16px] font-semibold text-[#1d1d1f]">Personal Information</h2>
-              <p className="text-[13px] text-[#71717a] mt-0.5">
+              <p className="text-[13px] text-[#6e6e73] mt-0.5">
                 Keep your contact details up to date for applications and inquiries.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-[12.5px] font-medium text-[#3f3f46] mb-1.5">
+                <label className="block text-[12.5px] font-medium text-[#1d1d1f] mb-1.5">
                   Full Name <span className="text-[#d93025]">*</span>
                 </label>
                 <input
@@ -657,12 +657,12 @@ export default function AccountPage() {
                   required
                   value={nameDraft}
                   onChange={(e) => setNameDraft(e.target.value)}
-                  className="w-full rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-[#b0b0b8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/15 focus:outline-none transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-[12.5px] font-medium text-[#3f3f46] mb-1.5">
+                <label className="block text-[12.5px] font-medium text-[#1d1d1f] mb-1.5">
                   Mobile Number (10 digits)
                 </label>
                 <input
@@ -672,64 +672,64 @@ export default function AccountPage() {
                   value={phoneDraft}
                   onChange={(e) => setPhoneDraft(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   placeholder="9876543210"
-                  className="w-full rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-[#b0b0b8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/15 focus:outline-none transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-[12.5px] font-medium text-[#3f3f46] mb-1.5">
+                <label className="block text-[12.5px] font-medium text-[#1d1d1f] mb-1.5">
                   Email Address
                 </label>
                 <input
                   type="email"
                   disabled
                   value={user.email}
-                  className="w-full rounded-lg border border-[#e4e4e7] bg-[#f4f4f5] px-3.5 py-2.5 text-[14px] text-[#71717a]"
+                  className="w-full rounded-xl border border-[#c7c7cc] bg-[#f5f5f7] px-3.5 py-2.5 text-[14px] text-[#6e6e73]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[12.5px] font-medium text-[#3f3f46] mb-1.5">
+                <label className="block text-[12.5px] font-medium text-[#1d1d1f] mb-1.5">
                   Company (optional)
                 </label>
                 <input
                   type="text"
                   value={companyDraft}
                   onChange={(e) => setCompanyDraft(e.target.value)}
-                  className="w-full rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-[#b0b0b8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/15 focus:outline-none transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-[12.5px] font-medium text-[#3f3f46] mb-1.5">
+                <label className="block text-[12.5px] font-medium text-[#1d1d1f] mb-1.5">
                   City
                 </label>
                 <input
                   type="text"
                   value={cityDraft}
                   onChange={(e) => setCityDraft(e.target.value)}
-                  className="w-full rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-[#b0b0b8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/15 focus:outline-none transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-[12.5px] font-medium text-[#3f3f46] mb-1.5">
+                <label className="block text-[12.5px] font-medium text-[#1d1d1f] mb-1.5">
                   State
                 </label>
                 <input
                   type="text"
                   value={stateDraft}
                   onChange={(e) => setStateDraft(e.target.value)}
-                  className="w-full rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-[#b0b0b8] bg-white px-3.5 py-2.5 text-[14px] text-[#1d1d1f] focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/15 focus:outline-none transition-all"
                 />
               </div>
             </div>
 
-            <div className="pt-1 border-t border-[#e5e7eb] space-y-2.5">
+            <div className="pt-1 border-t border-[#d2d2d7] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
                 <div>
-                  <p className="text-[13px] font-semibold text-[#1d1d1f]">My Resume</p>
-                  <p className="text-[12px] text-[#71717a]">
+                  <p className="text-[13.5px] font-semibold text-[#1d1d1f]">My Resume</p>
+                  <p className="text-[12.5px] text-[#6e6e73]">
                     {resumeName ? resumeName : 'Upload a PDF, DOC, or DOCX (max 5 MB)'}
                   </p>
                 </div>
@@ -739,12 +739,12 @@ export default function AccountPage() {
                       href={resumeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-lg border border-[#d4d4d8] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#1d1d1f] hover:bg-[#f4f4f5]"
+                      className="rounded-full border border-[#0071e3] bg-white px-4 py-1.5 text-[12.5px] font-medium text-[#0071e3] hover:bg-[#0071e3] hover:text-white transition-colors"
                     >
                       View Resume
                     </a>
                   )}
-                  <label className="cursor-pointer rounded-lg bg-[#f4f4f5] px-3 py-1.5 text-[12.5px] font-medium text-[#1d1d1f] hover:bg-[#e4e4e7]">
+                  <label className="cursor-pointer rounded-full border border-[#86868b] bg-white px-4 py-1.5 text-[12.5px] font-medium text-[#1d1d1f] hover:bg-[#1d1d1f] hover:text-white hover:border-[#1d1d1f] transition-colors">
                     {uploadingResume ? 'Uploading...' : resumeUrl ? 'Replace' : 'Upload Resume'}
                     <input
                       type="file"
@@ -758,13 +758,13 @@ export default function AccountPage() {
               </div>
             </div>
 
-            <div className="pt-1">
+            <div className="pt-2">
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0071e3] px-5 py-2.5 text-[13.5px] font-medium text-white hover:bg-[#0077ed] transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-7 py-2.5 text-[14px] font-medium text-white hover:bg-[#0077ed] transition-colors disabled:opacity-50"
               >
-                <Save className="h-3.5 w-3.5" />
+                <Save className="h-4 w-4" />
                 Save Changes
               </button>
             </div>
@@ -772,26 +772,26 @@ export default function AccountPage() {
 
           {/* Right: Clean Hairline List of My Career Applications */}
           <section className="lg:col-span-6 space-y-4">
-            <div className="border-b border-[#e5e7eb] pb-3 flex items-center justify-between gap-2">
+            <div className="border-b border-[#d2d2d7] pb-3 flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-[16px] font-semibold text-[#1d1d1f]">
                   My Applications
                 </h2>
-                <p className="text-[13px] text-[#71717a] mt-0.5">
+                <p className="text-[13px] text-[#6e6e73] mt-0.5">
                   Roles you have applied for under your profile.
                 </p>
               </div>
-              <span className="text-[12.5px] font-medium text-[#52525b]">
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#f5f5f7] border border-[#d2d2d7] px-2 text-[12px] font-semibold text-[#1d1d1f]">
                 {activity.length}
               </span>
             </div>
 
             {activity.length === 0 ? (
-              <div className="py-10 text-[13.5px] text-[#71717a] border-b border-[#e5e7eb]">
-                No applications found under <strong>{user.email}</strong> yet.
+              <div className="py-10 text-[13.5px] text-[#6e6e73] border-b border-[#d2d2d7]">
+                No applications found under <strong className="text-[#1d1d1f]">{user.email}</strong> yet.
               </div>
             ) : (
-              <div className="divide-y divide-[#e5e7eb] border-b border-[#e5e7eb]">
+              <div className="divide-y divide-[#d2d2d7] border-b border-[#d2d2d7]">
                 {activity.map((item) => (
                   <div
                     key={item.id}
@@ -834,12 +834,12 @@ export default function AccountPage() {
 
         {/* Clean Flat Delete Account Section (member accounts only) */}
         {!isAdminUser(user) && (
-          <section className="border-t border-[#e5e7eb] pt-7">
+          <section className="border-t border-[#d2d2d7] pt-7">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#1d1d1f]">Delete Account</h2>
-                <p className="text-[13px] text-[#71717a] mt-0.5">
-                  Permanently remove your profile ({user.email}
+                <h2 className="text-[15.5px] font-semibold text-[#1d1d1f]">Delete Account</h2>
+                <p className="text-[13px] text-[#6e6e73] mt-0.5">
+                  Permanently remove your profile (<span className="text-[#1d1d1f] font-medium">{user.email}</span>
                   {phoneDraft ? ` · ${phoneDraft}` : ''}) and saved details from GKNIT.
                 </p>
               </div>
@@ -850,7 +850,7 @@ export default function AccountPage() {
                     setError('');
                     setShowDeleteConfirm(true);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto rounded-lg border border-rose-200 bg-white px-4 py-2 text-[13px] font-medium text-rose-700 hover:bg-rose-50 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto rounded-full border border-rose-500 bg-white px-5 py-2 text-[13px] font-medium text-rose-600 hover:bg-rose-600 hover:text-white transition-colors"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete Account
@@ -861,9 +861,9 @@ export default function AccountPage() {
             {showDeleteConfirm && (
               <form
                 onSubmit={handleDeleteAccount}
-                className="mt-4 max-w-[560px] rounded-lg border border-rose-200 bg-rose-50/40 p-4 space-y-3"
+                className="mt-4 max-w-[580px] rounded-2xl border border-rose-300 bg-rose-50/50 p-5 space-y-3.5"
               >
-                <p className="text-[13px] text-[#3f3f46]">
+                <p className="text-[13.5px] text-[#1d1d1f]">
                   This action cannot be undone. Type your email address (
                   <strong>{user.email}</strong>)
                   {phoneDraft ? (
@@ -879,9 +879,12 @@ export default function AccountPage() {
                     type="text"
                     required
                     value={deleteConfirmInput}
-                    onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setDeleteConfirmInput(/^\d+$/.test(val) ? val.slice(0, 10) : val);
+                    }}
                     placeholder={phoneDraft ? `${user.email} or ${phoneDraft}` : user.email}
-                    className="flex-1 rounded-lg border border-rose-200 bg-white px-3.5 py-2 text-[13.5px] text-[#1d1d1f] focus:border-rose-500 focus:outline-none"
+                    className="flex-1 rounded-xl border border-rose-300 bg-white px-3.5 py-2.5 text-[13.5px] text-[#1d1d1f] focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 focus:outline-none"
                   />
                   <div className="flex items-center gap-2">
                     <button
@@ -891,14 +894,14 @@ export default function AccountPage() {
                         setDeleteConfirmInput('');
                       }}
                       disabled={deleting}
-                      className="rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2 text-[13px] font-medium text-[#3f3f46] hover:bg-[#f4f4f5]"
+                      className="rounded-full border border-[#86868b] bg-white px-4 py-2 text-[13px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7]"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={deleting || !deleteConfirmInput.trim()}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-[13px] font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-5 py-2 text-[13px] font-medium text-white hover:bg-rose-700 disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       {deleting ? 'Deleting...' : 'Confirm Delete'}

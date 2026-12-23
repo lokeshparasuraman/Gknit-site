@@ -128,7 +128,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
     if (!isAutoPlaying) return;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 10000);
+    }, 15000);
     return () => clearInterval(timer);
   }, [isAutoPlaying, heroSlides.length]);
 
@@ -171,7 +171,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
       {/* =====================================================================
           1.ENTERPRISE HERO CAROUSEL × PRECISION UI
       ===================================================================== */}
-      <section className="relative min-h-[480px] lg:min-h-[calc(100dvh-44px)] lg:max-h-[600px] bg-[#000048] text-white flex flex-col justify-between overflow-hidden">
+      <section className="relative min-h-[480px] lg:min-h-[calc(100dvh-44px)] lg:max-h-[600px] bg-black text-white flex flex-col justify-between overflow-hidden">
         {/* Background photography with smooth crossfade */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -179,7 +179,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
             initial={{ opacity: 0, scale: 1.03 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.7, ease: APPLE_EASE }}
+            transition={{ duration: 1.2, ease: APPLE_EASE }}
             className="absolute inset-0 pointer-events-none select-none"
           >
             <Image
@@ -188,15 +188,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
               fill
               priority
               sizes="100vw"
-              className="object-cover object-center"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-r from-[#000048]/92 via-[#000048]/72 to-[#000048]/35"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-[#000048] via-transparent to-[#000048]/45"
+              className="object-cover object-center blur-[3px] scale-[1.04] brightness-[0.72]"
             />
           </motion.div>
         </AnimatePresence>
@@ -209,14 +201,14 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.45, ease: APPLE_EASE }}
+              transition={{ duration: 0.7, ease: APPLE_EASE }}
               className="max-w-[740px]"
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/8 backdrop-blur-md px-3.5 py-1 text-[12px] font-medium tracking-[0.02em] text-[#5ac8fa]">
                 {currentSlide.eyebrow}
               </span>
 
-              <h1 className="mt-4 display-hero text-[36px] sm:text-[50px] lg:text-[60px] font-semibold tracking-[-0.035em] text-white whitespace-pre-line">
+              <h1 className="mt-4 display-hero text-[36px] sm:text-[50px] lg:text-[60px] font-semibold tracking-[-0.035em] text-white whitespace-pre-line drop-shadow-[0_2px_16px_rgba(0,0,0,0.65)]">
                 {currentSlide.title}
               </h1>
 
@@ -253,7 +245,7 @@ export function HomeExperience({ bootstrap }: HomeExperienceProps) {
                   >
                     <div className="h-0.5 w-full rounded-full bg-white/20 overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${isActive ? 'w-full bg-[#26efe9]' : 'w-0 group-hover:w-1/2 bg-white/50'
+                        className={`h-full rounded-full transition-all duration-700 ${isActive ? 'w-full bg-[#2997ff]' : 'w-0 group-hover:w-1/2 bg-white/50'
                           }`}
                       />
                     </div>

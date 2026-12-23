@@ -728,11 +728,17 @@ const adminLoginSchema = loginSchema.extend({
 
       const rawConfirm = parsed.data.confirmIdentifier.trim();
       const matchesEmail = rawConfirm.toLowerCase() === user.email.toLowerCase();
-      const digitsConfirm = normalizePhoneDigits(rawConfirm);
+      const isDigitsOnly = /^\d+$/.test(rawConfirm);
+      if (isDigitsOnly && rawConfirm.length !== 10) {
+        return reply.code(400).send({
+          error: 'ValidationError',
+          message: 'Mobile number must be exactly 10 digits.',
+        });
+      }
       const matchesPhone = Boolean(
-        user.profile?.phone &&
-          digitsConfirm &&
-          normalizePhoneDigits(user.profile.phone) === digitsConfirm
+        isDigitsOnly &&
+          user.profile?.phone &&
+          normalizePhoneDigits(user.profile.phone) === rawConfirm
       );
 
       if (!matchesEmail && !matchesPhone) {

@@ -6,38 +6,38 @@
 }
 
 :root {
-  /* Cognizant India Enterprise Brand Tokens */
-  --cog-navy: #000048;
-  --cog-navy-deep: #000033;
-  --cog-navy-mid: #10105a;
-  --cog-cyan: #26efe9;
-  --cog-teal: #06c7cc;
-  --cog-blue: #2f78c4;
-  --cog-royal: #2e308e;
-  --cog-surface: #f4f6f9;
-  --cog-surface-alt: #eef2f7;
+  /* Unified Apple.com-Inspired Enterprise Palette */
+  --cog-navy: #1d1d1f;
+  --cog-navy-deep: #000000;
+  --cog-navy-mid: #2c2c2e;
+  --cog-cyan: #0071e3;
+  --cog-teal: #0066cc;
+  --cog-blue: #0071e3;
+  --cog-royal: #005bb5;
+  --cog-surface: #f5f5f7;
+  --cog-surface-alt: #fbfbfd;
   --cog-ink: #1d1d1f;
   --cog-body: #424245;
   --cog-muted: #6e6e73;
-  --cog-hairline-light: rgba(0, 0, 0, 0.08);
-  --cog-hairline-dark: rgba(255, 255, 255, 0.14);
+  --cog-hairline-light: #d2d2d7;
+  --cog-hairline-dark: rgba(255, 255, 255, 0.16);
 
   /* Apple.com Typography & Surface Tokens */
   --gknit-white: #ffffff;
   --gknit-surface: #f5f5f7;
   --gknit-surface-alt: #fbfbfd;
-  --gknit-obsidian: #000048;
+  --gknit-obsidian: #1d1d1f;
   --gknit-charcoal: #1d1d1f;
-  --gknit-navy: #000048;
+  --gknit-navy: #1d1d1f;
   --gknit-ink: #1d1d1f;
   --gknit-muted: #6e6e73;
   --gknit-subtle: #86868b;
   --gknit-blue: #0066cc;
-  --gknit-blue-bright: #26efe9;
-  --gknit-teal: #06c7cc;
-  --gknit-emerald: #06c7cc;
-  --gknit-hairline-light: rgba(0, 0, 72, 0.1);
-  --gknit-hairline-dark: rgba(255, 255, 255, 0.14);
+  --gknit-blue-bright: #0071e3;
+  --gknit-teal: #0071e3;
+  --gknit-emerald: #248a3d;
+  --gknit-hairline-light: #d2d2d7;
+  --gknit-hairline-dark: rgba(255, 255, 255, 0.16);
 }
 
 @layer base {
@@ -63,6 +63,28 @@
   ::selection {
     background-color: rgba(0, 113, 227, 0.18);
     color: #1d1d1f;
+  }
+
+  /* Crisp, clearly visible Apple-style form field borders site-wide */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]),
+  textarea,
+  select {
+    border-color: #b0b0b8;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):focus,
+  textarea:focus,
+  select:focus {
+    border-color: #0071e3;
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+    outline: none;
+  }
+
+  input:disabled,
+  textarea:disabled,
+  select:disabled {
+    border-color: #c7c7cc;
   }
 }
 
@@ -140,34 +162,79 @@
 }
 
 /* ============================================================================
-   Cognizant India Signature Isometric Hexagonal / 3D Cube Lattice Backgrounds
+   Apple.com Studio Surfaces (Clean Architectural Neutrals & Deep Space Black)
+   Replaces heavy neon hex grids with calm, high-contrast Apple surfaces.
    ============================================================================ */
 .bg-cognizant-hex-light {
   background-color: #ffffff;
-  background-image:
-    radial-gradient(ellipse 70% 55% at 15% 10%, rgba(38, 239, 233, 0.11), transparent 65%),
-    radial-gradient(ellipse 65% 55% at 88% 85%, rgba(47, 120, 196, 0.09), transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='97' viewBox='0 0 84 97'%3E%3Cg fill='none' stroke='%232f78c4' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M42 0 L84 24.25 L84 72.75 L42 97 L0 72.75 L0 24.25 Z'/%3E%3Cpath d='M42 0 L42 48.5 M42 48.5 L84 24.25 M42 48.5 L0 24.25 M42 48.5 L42 97' stroke='%2306c7cc' stroke-opacity='0.13'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: auto, auto, 84px 97px;
+  background-image: radial-gradient(
+    ellipse 80% 55% at 50% 0%,
+    rgba(0, 113, 227, 0.035),
+    transparent 65%
+  );
 }
 
 .bg-cognizant-hex-slate {
-  background-color: #f4f6f9;
-  background-image:
-    radial-gradient(ellipse 60% 50% at 85% 15%, rgba(38, 239, 233, 0.1), transparent 65%),
-    radial-gradient(ellipse 60% 50% at 12% 90%, rgba(0, 0, 72, 0.05), transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='97' viewBox='0 0 84 97'%3E%3Cg fill='none' stroke='%23000048' stroke-opacity='0.075' stroke-width='1'%3E%3Cpath d='M42 0 L84 24.25 L84 72.75 L42 97 L0 72.75 L0 24.25 Z'/%3E%3Cpath d='M42 0 L42 48.5 M42 48.5 L84 24.25 M42 48.5 L0 24.25' stroke='%232f78c4' stroke-opacity='0.09'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: auto, auto, 84px 97px;
+  background-color: #f5f5f7;
+  background-image: radial-gradient(
+    ellipse 75% 50% at 50% 0%,
+    rgba(255, 255, 255, 0.7),
+    transparent 68%
+  );
 }
 
 .bg-cognizant-hex-dark {
-  background-color: #000048;
+  background-color: #111113;
   background-image:
-    radial-gradient(ellipse 65% 55% at 80% 20%, rgba(38, 239, 233, 0.18), transparent 60%),
-    radial-gradient(ellipse 55% 50% at 15% 85%, rgba(47, 120, 196, 0.24), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='97' viewBox='0 0 84 97'%3E%3Cg fill='none' stroke='%2326efe9' stroke-opacity='0.12' stroke-width='1'%3E%3Cpath d='M42 0 L84 24.25 L84 72.75 L42 97 L0 72.75 L0 24.25 Z'/%3E%3Cpath d='M42 0 L42 48.5 M42 48.5 L84 24.25 M42 48.5 L0 24.25' stroke='%232f78c4' stroke-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(135deg, #000038 0%, #000048 52%, #181868 100%);
-  background-size: auto, auto, 84px 97px, auto;
+    radial-gradient(ellipse 65% 50% at 50% 0%, rgba(0, 113, 227, 0.16), transparent 65%),
+    linear-gradient(180deg, #0b0b0d 0%, #161618 100%);
+}
+
+/* Upgrade washed-out faint light borders globally to crisp Apple hairline (#d2d2d7) */
+.border-black\/5,
+.border-black\/\[0\.05\],
+.border-black\/\[0\.06\],
+.border-black\/\[0\.07\],
+.border-black\/\[0\.08\],
+.border-gray-100,
+.border-slate-100,
+.border-zinc-100,
+.border-\[\#e5e7eb\],
+.border-\[\#e4e4e7\] {
+  border-color: #d2d2d7;
+}
+
+.border-black\/10,
+.border-gray-200,
+.border-slate-200,
+.border-zinc-200,
+.border-\[\#d4d4d8\] {
+  border-color: #c7c7cc;
+}
+
+.divide-black\/5 > :not(:first-child),
+.divide-black\/\[0\.06\] > :not(:first-child),
+.divide-black\/\[0\.08\] > :not(:first-child),
+.divide-gray-100 > :not(:first-child),
+.divide-gray-200 > :not(:first-child),
+.divide-\[\#e5e7eb\] > :not(:first-child) {
+  border-color: #d2d2d7;
+}
+
+/* Normalize legacy dark navy utility backgrounds to Apple Space Black / Charcoal */
+.bg-\[\#000048\],
+.bg-\[\#000038\],
+.bg-\[\#000033\] {
+  background-color: #1d1d1f !important;
+}
+
+.text-\[\#000048\] {
+  color: #1d1d1f !important;
+}
+
+.text-\[\#26efe9\],
+.text-\[\#06c7cc\] {
+  color: #2997ff !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -239,14 +306,13 @@ nextjs-portal,
 }
 
 /* ============================================================================
-   Apple.com-Style Tactile Button Hover & Click Animations (Scoped to Admin)
-   Uses higher specificity so Tailwind transition utilities never override transform.
+   Apple.com-Style Tactile Button Hover & Click Transitions (Site-Wide)
+   Smooth spring easing, subtle lift on hover, crisp press compression on click.
    ============================================================================ */
-[data-admin-portal] button:not(:disabled),
-[data-admin-portal] a[role="button"],
-[data-admin-portal] a[class*="rounded-full"] {
-  position: relative !important;
-  overflow: hidden !important;
+button:not(:disabled),
+a[role="button"],
+a[class*="rounded-full"],
+label[class*="cursor-pointer"][class*="rounded-"] {
   cursor: pointer;
   transform: translate3d(0, 0, 0) scale(1);
   transition:
@@ -256,52 +322,82 @@ nextjs-portal,
     background-color 180ms ease,
     border-color 180ms ease,
     color 180ms ease !important;
-  will-change: transform, box-shadow;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Primary Apple blue pill polish */
-[data-admin-portal] button[class*="bg-[#0071e3]"]:not(:disabled) {
+/* Primary Apple blue pill & dark CTA polish */
+button[class*="bg-[#0071e3]"]:not(:disabled),
+a[class*="bg-[#0071e3]"] {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 2px 8px rgba(0, 113, 227, 0.24);
+    0 2px 8px rgba(0, 113, 227, 0.22);
 }
 
-/* Hover lift + ambient glow (skip pure header nav links so they stay razor flat) */
+button[class*="bg-[#0071e3]"]:not(:disabled):hover,
+a[class*="bg-[#0071e3]"]:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 8px 22px rgba(0, 113, 227, 0.34);
+}
+
+/* Subtle Apple hover lift on content buttons & pill CTAs (keeps header/nav razor flat) */
+main button:not(:disabled):hover,
+main a[role="button"]:hover,
+main a[class*="rounded-full"]:hover,
+main label[class*="cursor-pointer"][class*="rounded-"]:hover,
 [data-admin-portal] main button:not(:disabled):hover,
-[data-admin-portal] main a[class*="rounded-full"]:hover {
-  transform: translate3d(0, -1.5px, 0) scale(1.022) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+[data-admin-portal] main a[class*="rounded-full"]:hover,
+[role="dialog"] button:not(:disabled):hover {
+  transform: translate3d(0, -1.5px, 0) scale(1.02) !important;
   filter: brightness(1.02);
 }
 
-[data-admin-portal] main button[class*="bg-[#0071e3]"]:not(:disabled):hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 22px rgba(0, 113, 227, 0.38);
+/* Keep navbar/header buttons & icon buttons crisp without floating shadows */
+header button:not(:disabled):hover,
+nav button:not(:disabled):hover {
+  transform: translate3d(0, 0, 0) scale(1.015) !important;
 }
 
-/* Tactile Apple press compression on click */
-[data-admin-portal] button:not(:disabled):active,
-[data-admin-portal] a[role="button"]:active,
-[data-admin-portal] a[class*="rounded-full"]:active {
-  transform: translate3d(0, 0, 0) scale(0.935) !important;
-  filter: brightness(0.92) !important;
+/* Tactile Apple press compression on click everywhere */
+button:not(:disabled):active,
+a[role="button"]:active,
+a[class*="rounded-full"]:active,
+label[class*="cursor-pointer"][class*="rounded-"]:active {
+  transform: translate3d(0, 0, 0) scale(0.955) !important;
+  filter: brightness(0.94) !important;
   transition-duration: 75ms !important;
 }
 
+/* Accessible subtle Apple focus ring */
+button:focus-visible,
+a[role="button"]:focus-visible,
+a[class*="rounded-full"]:focus-visible {
+  outline: 2px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 2px;
+}
+
+/* Keep overflow clipped for click ripple inside admin buttons */
+[data-admin-portal] button:not(:disabled),
+[data-admin-portal] a[role="button"],
+[data-admin-portal] a[class*="rounded-full"] {
+  position: relative !important;
+  overflow: hidden !important;
+  will-change: transform, box-shadow;
+}
+
 /* Crisp spring rebound right after click release */
-[data-admin-portal] button[data-apple-pop="true"],
-[data-admin-portal] a[data-apple-pop="true"] {
+button[data-apple-pop="true"],
+a[data-apple-pop="true"] {
   animation: appleButtonRebound 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes appleButtonRebound {
   0% {
-    transform: translate3d(0, 0, 0) scale(0.935);
+    transform: translate3d(0, 0, 0) scale(0.95);
   }
   42% {
-    transform: translate3d(0, -1px, 0) scale(1.032);
+    transform: translate3d(0, -1px, 0) scale(1.028);
   }
   72% {
     transform: translate3d(0, 0, 0) scale(0.992);
@@ -339,9 +435,10 @@ nextjs-portal,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-admin-portal] button:not(:disabled),
-  [data-admin-portal] a[role="button"],
-  [data-admin-portal] a[class*="rounded-full"] {
+  button:not(:disabled),
+  a[role="button"],
+  a[class*="rounded-full"],
+  label[class*="cursor-pointer"][class*="rounded-"] {
     transition: none !important;
     animation: none !important;
   }

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
+import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { AppleButton } from '@/components/ui/AppleButton';
 
 interface AssessmentQuestion {
@@ -178,28 +178,27 @@ export function DigitalReadinessAssessment() {
     : Math.round((stepIndex / QUESTIONS.length) * 100);
 
   return (
-    <div className="rounded-[30px] border border-black/8 bg-white p-6 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.05)]">
+    <div className="rounded-[28px] border border-[#c7c7cc] bg-[#f5f5f7] p-6 sm:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.06)]">
       {/* Header + Progress Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-black/8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#d2d2d7]">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0066cc]">
-            <Sparkles className="h-3.5 w-3.5" />
-            Interactive Maturity Tool
+          <span className="inline-flex items-center rounded-full border border-[#d2d2d7] bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0066cc]">
+            Readiness Check
           </span>
-          <h3 className="mt-1.5 text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] text-[#1d1d1f]">
+          <h3 className="mt-2.5 text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] text-[#1d1d1f]">
             Digital &amp; Automation Readiness Assessment
           </h3>
         </div>
-        <div className="w-full sm:w-48">
-          <div className="flex items-center justify-between text-[11px] font-medium text-[#6e6e73] mb-1.5">
-            <span>{isComplete ? 'Assessment Complete' : `Question ${stepIndex + 1} of ${QUESTIONS.length}`}</span>
-            <span>{progressPct}%</span>
+        <div className="w-full sm:w-52 rounded-2xl border border-[#d2d2d7] bg-white px-4 py-3">
+          <div className="flex items-center justify-between text-[11.5px] font-medium text-[#424245] mb-2">
+            <span>{isComplete ? 'Complete' : `Question ${stepIndex + 1} of ${QUESTIONS.length}`}</span>
+            <span className="font-semibold text-[#1d1d1f]">{progressPct}%</span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-black/8 overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-[#e5e5ea] overflow-hidden">
             <motion.div
               animate={{ width: `${progressPct}%` }}
               transition={{ duration: 0.35, ease: APPLE_EASE }}
-              className="h-full rounded-full bg-[#2f78c4]"
+              className="h-full rounded-full bg-[#0071e3]"
             />
           </div>
         </div>
@@ -223,26 +222,26 @@ export function DigitalReadinessAssessment() {
                 {currentQuestion.question}
               </h4>
 
-              <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                 {currentQuestion.options.map((opt) => (
                   <button
                     key={opt.label}
                     type="button"
                     onClick={() => handleAnswer(currentQuestion.id, opt.score)}
-                    className="group text-left rounded-2xl border border-black/9 bg-[#f8fafc] p-5 transition-all hover:border-[#2f78c4] hover:bg-white hover:shadow-[0_10px_28px_rgba(0,113,227,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4]"
+                    className="group text-left rounded-2xl border border-[#b8b8c2] bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all hover:border-[#0071e3] hover:shadow-[0_12px_28px_rgba(0,113,227,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/6 text-[11px] font-semibold text-[#1d1d1f] group-hover:bg-[#2f78c4] group-hover:text-white transition-colors">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#c7c7cc] bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] group-hover:border-[#0071e3] group-hover:bg-[#0071e3] group-hover:text-white transition-colors">
                         {opt.score}
                       </span>
-                      <span className="text-[11px] font-medium text-[#0066cc] opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[12px] font-medium text-[#0071e3] opacity-0 group-hover:opacity-100 transition-opacity">
                         Select →
                       </span>
                     </div>
-                    <p className="mt-3 text-[15px] font-semibold text-[#1d1d1f] leading-snug">
+                    <p className="mt-3.5 text-[15.5px] font-semibold text-[#1d1d1f] leading-snug">
                       {opt.label}
                     </p>
-                    <p className="mt-1.5 text-[13px] text-[#6e6e73] leading-relaxed">
+                    <p className="mt-1.5 text-[13px] text-[#52525b] leading-relaxed">
                       {opt.detail}
                     </p>
                   </button>
@@ -269,8 +268,8 @@ export function DigitalReadinessAssessment() {
               transition={{ duration: 0.3, ease: APPLE_EASE }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
             >
-              <div className="lg:col-span-5 rounded-[24px] bg-[#000048] text-white p-7">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#26efe9]">
+              <div className="lg:col-span-5 rounded-[24px] bg-[#1d1d1f] text-white p-7">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2997ff]">
                   {evaluation.tier}
                 </p>
                 <div className="mt-3 flex items-baseline gap-2">

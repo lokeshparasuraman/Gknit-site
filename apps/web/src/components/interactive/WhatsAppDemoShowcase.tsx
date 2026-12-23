@@ -119,7 +119,6 @@ export function WhatsAppDemoShowcase() {
         {/* Left: Workflow Architecture */}
         <div className="lg:col-span-5 text-left space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-300">
-            <Sparkles className="h-3 w-3" />
             <span>Interactive Product Demonstration</span>
           </div>
 

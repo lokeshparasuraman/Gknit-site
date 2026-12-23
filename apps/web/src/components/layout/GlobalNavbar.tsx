@@ -782,10 +782,10 @@ export function GlobalNavbar({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: APPLE_EASE }}
-              className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 pt-10 pb-12 grid grid-cols-12 gap-10"
+              className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 pt-10 pb-12 grid grid-cols-12 gap-8 lg:gap-10"
             >
-              {/* Primary Column — Clean Large Semibold */}
-              <div className="col-span-5">
+              {/* Primary Column */}
+              <div className="col-span-4">
                 <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
                   {activeDesktopSection.primaryHeading}
                 </p>
@@ -795,7 +795,7 @@ export function GlobalNavbar({
                       <Link
                         href={item.href}
                         onClick={() => handleNavLinkClick(item.href)}
-                        className="block text-[24px] lg:text-[26px] font-semibold tracking-[-0.025em] leading-[1.24] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
+                        className="block text-[22px] lg:text-[24px] font-semibold tracking-[-0.025em] leading-[1.25] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -804,18 +804,18 @@ export function GlobalNavbar({
                 </ul>
               </div>
 
-              {/* Secondary Column — Clean 15px Medium */}
+              {/* Secondary Column — Same Size as Left */}
               <div className="col-span-4">
                 <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
                   {activeDesktopSection.secondaryHeading}
                 </p>
-                <ul className="space-y-3 text-[15px] font-medium text-[#1d1d1f]/85">
+                <ul className="space-y-2.5">
                   {activeDesktopSection.secondaryLinks.map((item) => (
                     <li key={`${item.href}-${item.label}`}>
                       <Link
                         href={item.href}
                         onClick={() => handleNavLinkClick(item.href)}
-                        className="hover:text-[#0066cc] transition-colors"
+                        className="block text-[22px] lg:text-[24px] font-semibold tracking-[-0.025em] leading-[1.25] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -824,12 +824,12 @@ export function GlobalNavbar({
                 </ul>
               </div>
 
-              {/* Tertiary Column — Utility & Direct Actions */}
-              <div className="col-span-3">
+              {/* Tertiary Column — Same Size as Left */}
+              <div className="col-span-4">
                 <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
                   {activeDesktopSection.tertiaryHeading}
                 </p>
-                <ul className="space-y-3 text-[15px] font-medium text-[#1d1d1f]/85">
+                <ul className="space-y-2.5">
                   {activeDesktopSection.tertiaryLinks.map((item) => {
                     const isExternalProtocol =
                       item.href.startsWith('tel:') || item.href.startsWith('mailto:');
@@ -838,7 +838,7 @@ export function GlobalNavbar({
                         {isExternalProtocol ? (
                           <a
                             href={item.href}
-                            className="hover:text-[#0066cc] transition-colors"
+                            className="block text-[22px] lg:text-[24px] font-semibold tracking-[-0.025em] leading-[1.25] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
                           >
                             {item.label}
                           </a>
@@ -846,7 +846,7 @@ export function GlobalNavbar({
                           <Link
                             href={item.href}
                             onClick={() => handleNavLinkClick(item.href)}
-                            className="hover:text-[#0066cc] transition-colors"
+                            className="block text-[22px] lg:text-[24px] font-semibold tracking-[-0.025em] leading-[1.25] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
                           >
                             {item.label}
                           </Link>
@@ -1256,7 +1256,7 @@ export function GlobalNavbar({
                             <Link
                               href={item.href}
                               onClick={() => handleNavLinkClick(item.href)}
-                              className="block text-[22px] font-semibold tracking-[-0.02em] leading-snug text-[#1d1d1f] hover:text-[#0066cc]"
+                              className="block text-[20px] font-semibold tracking-[-0.02em] leading-snug text-[#1d1d1f] hover:text-[#0066cc]"
                             >
                               {item.label}
                             </Link>
@@ -1269,13 +1269,13 @@ export function GlobalNavbar({
                       <p className="text-[12px] font-normal text-[#6e6e73] mb-3">
                         {activeMobileSection.secondaryHeading}
                       </p>
-                      <ul className="space-y-2.5 text-[15px] font-medium text-[#1d1d1f]/85">
+                      <ul className="space-y-2.5">
                         {activeMobileSection.secondaryLinks.map((item) => (
                           <li key={`${item.href}-${item.label}`}>
                             <Link
                               href={item.href}
                               onClick={() => handleNavLinkClick(item.href)}
-                              className="hover:text-[#0066cc]"
+                              className="block text-[20px] font-semibold tracking-[-0.02em] leading-snug text-[#1d1d1f] hover:text-[#0066cc]"
                             >
                               {item.label}
                             </Link>
@@ -1288,7 +1288,7 @@ export function GlobalNavbar({
                       <p className="text-[12px] font-normal text-[#6e6e73] mb-3">
                         {activeMobileSection.tertiaryHeading}
                       </p>
-                      <ul className="space-y-2.5 text-[15px] font-medium text-[#1d1d1f]/85">
+                      <ul className="space-y-2.5">
                         {activeMobileSection.tertiaryLinks.map((item) => {
                           const isExternalProtocol =
                             item.href.startsWith('tel:') || item.href.startsWith('mailto:');
@@ -1298,7 +1298,7 @@ export function GlobalNavbar({
                                 <a
                                   href={item.href}
                                   onClick={closeAllMenus}
-                                  className="hover:text-[#0066cc]"
+                                  className="block text-[20px] font-semibold tracking-[-0.02em] leading-snug text-[#1d1d1f] hover:text-[#0066cc]"
                                 >
                                   {item.label}
                                 </a>
@@ -1306,7 +1306,7 @@ export function GlobalNavbar({
                                 <Link
                                   href={item.href}
                                   onClick={() => handleNavLinkClick(item.href)}
-                                  className="hover:text-[#0066cc]"
+                                  className="block text-[20px] font-semibold tracking-[-0.02em] leading-snug text-[#1d1d1f] hover:text-[#0066cc]"
                                 >
                                   {item.label}
                                 </Link>
