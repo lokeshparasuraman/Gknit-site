@@ -3,8 +3,9 @@
 # GKNIT — Single-File Linux Production Deploy Script (www.gknit.co.in)
 # ==============================================================================
 # Usage:
-#   bash scripts/deploy.sh          # install deps, migrate DB, build, start/restart PM2
-#   bash scripts/deploy.sh --seed   # same, plus seed initial data on a brand-new empty DB
+#   bash scripts/deploy.sh               # install deps, migrate DB, build if missing, start/restart PM2
+#   bash scripts/deploy.sh --force-build # force a fresh rebuild even if build files exist
+#   bash scripts/deploy.sh --seed        # also seed initial data on a brand-new empty DB
 # ==============================================================================
 set -euo pipefail
 
@@ -13,9 +14,13 @@ cd "$ROOT_DIR"
 
 PUBLIC_DOMAIN="https://www.gknit.co.in"
 RUN_SEED="false"
-if [[ "${1:-}" == "--seed" ]]; then
-  RUN_SEED="true"
-fi
+FORCE_BUILD="false"
+for arg in "$@"; do
+  case "$arg" in
+    --seed) RUN_SEED="true" ;;
+    --force-build) FORCE_BUILD="true" ;;
+  esac
+done
 
 if [[ ! -f ".env" ]]; then
   echo "Error: .env not found in $ROOT_DIR" >&2
@@ -72,8 +77,16 @@ if [[ "$RUN_SEED" == "true" ]]; then
   npm run db:seed
 fi
 
-echo "==> [5/7] Building all workspaces (API + Web)"
-npm run build
+echo "==> [5/7] Checking build outputs (API + Web)"
+if [[ "$FORCE_BUILD" == "true" ]] \
+  || [[ ! -f "packages/shared/dist/index.js" ]] \
+  || [[ ! -f "apps/api/dist/server.js" ]] \
+  || [[ ! -f "apps/web/.next/BUILD_ID" ]]; then
+  echo "    Build files missing (or --force-build set) — running npm run build"
+  npm run build
+else
+  echo "    Build files already exist — skipping rebuild (pass --force-build to rebuild)"
+fi
 
 echo "==> [6/7] Starting or restarting API & Web via PM2"
 if command -v pm2 >/dev/null 2>&1; then
