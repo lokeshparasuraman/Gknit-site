@@ -343,6 +343,9 @@ export function SiteFooter({ company, categories, socialLinks, industries }: Sit
             >
               Cookie Notice
             </button>
+            <Link href="/employee-login" className="hover:text-[#26efe9] transition-colors">
+              Employee Login
+            </Link>
             <span className="text-white/65">
               ©{new Date().getFullYear()} GKNIT, all rights reserved
             </span>

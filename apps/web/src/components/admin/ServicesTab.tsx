@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { adminFetch } from '@/lib/api';
 import type { ServiceCategoryDto, ServiceDto } from '@/lib/types';
 import { AdminImagePicker } from './AdminImagePicker';
+import { AdminEditModal } from './AdminEditModal';
 
 export function ServicesTab() {
   const [categories, setCategories] = useState<ServiceCategoryDto[]>([]);
@@ -12,6 +13,7 @@ export function ServicesTab() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [showNewCat, setShowNewCat] = useState(false);
+  const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
 
   const [newCat, setNewCat] = useState({
     name: '',
@@ -391,6 +393,8 @@ export function ServicesTab() {
           <CategoryEditorCard
             key={cat.id}
             category={cat}
+            editingServiceId={editingServiceId}
+            setEditingServiceId={setEditingServiceId}
             onSaveCategory={saveCategory}
             onDeleteCategory={deleteCategory}
             onSaveService={saveService}
@@ -404,12 +408,16 @@ export function ServicesTab() {
 
 function CategoryEditorCard({
   category,
+  editingServiceId,
+  setEditingServiceId,
   onSaveCategory,
   onDeleteCategory,
   onSaveService,
   onDeleteService,
 }: {
   category: ServiceCategoryDto;
+  editingServiceId: string | null;
+  setEditingServiceId: React.Dispatch<React.SetStateAction<string | null>>;
   onSaveCategory: (catId: string, payload: Partial<ServiceCategoryDto>) => Promise<void>;
   onDeleteCategory: (cat: ServiceCategoryDto) => Promise<void>;
   onSaveService: (svcId: string, payload: Partial<ServiceDto>) => Promise<void>;
@@ -420,7 +428,6 @@ function CategoryEditorCard({
   const [headline, setHeadline] = useState(category.headline);
   const [description, setDescription] = useState(category.description);
   const [heroImageUrl, setHeroImageUrl] = useState(category.heroImageUrl || '');
-  const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
 
   useEffect(() => {
     setName(category.name);
@@ -542,7 +549,7 @@ function CategoryEditorCard({
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#86868b]">
           Services ({category.services.length})
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
           {category.services.map((svc) => (
             <ServiceItemEditor
               key={svc.id}
@@ -594,7 +601,7 @@ function ServiceItemEditor({
   }, [service]);
 
   return (
-    <div className="rounded-2xl border border-black/7 bg-[#f8fafc] p-4 space-y-3">
+    <div className="rounded-2xl border border-black/7 bg-[#f8fafc] hover:border-[#0071e3]/35 p-4 transition-all">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
           {service.imageUrl && (
@@ -638,56 +645,92 @@ function ServiceItemEditor({
         </div>
       </div>
 
-      {isEditing && (
-        <div className="pt-3 border-t border-black/7 space-y-2.5 text-[12px]">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Service Name"
-            className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5"
-          />
-          <input
-            type="text"
-            value={shortDescription}
-            onChange={(e) => setShortDescription(e.target.value)}
-            placeholder="Short summary"
-            className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5"
-          />
-          <textarea
-            rows={2}
-            value={fullDescription}
-            onChange={(e) => setFullDescription(e.target.value)}
-            placeholder="Full description"
-            className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5"
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <AdminEditModal
+        open={isEditing}
+        title={`Edit Service · ${service.name}`}
+        subtitle="Changes sync directly to the live Services pages after saving."
+        onClose={onToggleEdit}
+      >
+        <div className="space-y-3 text-[13px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6e6e73] mb-1">
+                Service Name
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Service Name"
+                className="w-full rounded-xl border border-black/15 bg-[#fbfbfd] px-3.5 py-2 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6e6e73] mb-1">
+                Short Summary
+              </label>
+              <input
+                type="text"
+                value={shortDescription}
+                onChange={(e) => setShortDescription(e.target.value)}
+                placeholder="Short summary"
+                className="w-full rounded-xl border border-black/15 bg-[#fbfbfd] px-3.5 py-2 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6e6e73] mb-1">
+              Full Description
+            </label>
             <textarea
               rows={3}
-              value={featuresText}
-              onChange={(e) => setFeaturesText(e.target.value)}
-              placeholder="Features (one per line)"
-              className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5"
-            />
-            <textarea
-              rows={3}
-              value={benefitsText}
-              onChange={(e) => setBenefitsText(e.target.value)}
-              placeholder="Benefits (one per line)"
-              className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5"
+              value={fullDescription}
+              onChange={(e) => setFullDescription(e.target.value)}
+              placeholder="Full description"
+              className="w-full rounded-xl border border-black/15 bg-[#fbfbfd] px-3.5 py-2 text-[13px] leading-relaxed text-[#1d1d1f] focus:border-[#0071e3] focus:bg-white focus:outline-none"
             />
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6e6e73] mb-1">
+                Features (one per line)
+              </label>
+              <textarea
+                rows={4}
+                value={featuresText}
+                onChange={(e) => setFeaturesText(e.target.value)}
+                placeholder="Features (one per line)"
+                className="w-full rounded-xl border border-black/15 bg-[#fbfbfd] px-3.5 py-2 text-[13px] leading-relaxed text-[#1d1d1f] focus:border-[#0071e3] focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6e6e73] mb-1">
+                Benefits (one per line)
+              </label>
+              <textarea
+                rows={4}
+                value={benefitsText}
+                onChange={(e) => setBenefitsText(e.target.value)}
+                placeholder="Benefits (one per line)"
+                className="w-full rounded-xl border border-black/15 bg-[#fbfbfd] px-3.5 py-2 text-[13px] leading-relaxed text-[#1d1d1f] focus:border-[#0071e3] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
           <AdminImagePicker
             label="Service Card Image"
             value={imageUrl}
             onChange={setImageUrl}
             folder="services"
           />
-          <div className="flex justify-end gap-2">
+
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={onToggleEdit}
-              className="rounded-full border border-black/15 px-3.5 py-1 text-[12px] font-medium text-[#6e6e73]"
+              className="rounded-full border border-black/15 px-4 py-1.5 text-[12.5px] font-medium text-[#6e6e73] hover:bg-black/5"
             >
               Cancel
             </button>
@@ -709,14 +752,14 @@ function ServiceItemEditor({
                     .filter(Boolean),
                 })
               }
-              className="inline-flex items-center gap-1 rounded-full bg-[#2f78c4] px-4 py-1 text-[12px] font-medium text-white hover:bg-[#1e5fa8]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#0077ed]"
             >
               <Save className="h-3.5 w-3.5" />
               Save Service
             </button>
           </div>
         </div>
-      )}
+      </AdminEditModal>
     </div>
   );
 }

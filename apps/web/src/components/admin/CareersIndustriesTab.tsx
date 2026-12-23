@@ -21,6 +21,7 @@ import {
   type EnterpriseIndustry,
 } from '@/lib/enterprise-data';
 import { AdminImagePicker } from './AdminImagePicker';
+import { AdminEditModal } from './AdminEditModal';
 import { ApplicationsTab } from './ApplicationsTab';
 
 interface SiteModulesResponse {
@@ -57,8 +58,14 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, '') || `item-${Date.now()}`;
 }
 
-export function CareersIndustriesTab() {
-  const [subTab, setSubTab] = useState<'careers' | 'applicants' | 'industries'>('careers');
+export function CareersIndustriesTab({
+  mode = 'both',
+}: {
+  mode?: 'careers' | 'industries' | 'both';
+}) {
+  const [subTab, setSubTab] = useState<'careers' | 'applicants' | 'industries'>(
+    mode === 'industries' ? 'industries' : 'careers'
+  );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -66,6 +73,7 @@ export function CareersIndustriesTab() {
 
   const [roles, setRoles] = useState<CareerRole[]>(CAREER_OPENINGS);
   const [industries, setIndustries] = useState<EnterpriseIndustry[]>(ENTERPRISE_INDUSTRIES);
+  const [applicantsCount, setApplicantsCount] = useState<number>(0);
 
   // Active role editor
   const [editingRoleIndex, setEditingRoleIndex] = useState<number | null>(null);
@@ -83,9 +91,23 @@ export function CareersIndustriesTab() {
     setLoading(true);
     setErrorMessage(null);
     try {
-      const data = await adminFetch<SiteModulesResponse>('/api/v1/admin/site-modules');
+      const [data, applicantsRes] = await Promise.all([
+        adminFetch<SiteModulesResponse>('/api/v1/admin/site-modules'),
+        adminFetch<{ pagination?: { total?: number }; items?: unknown[] }>(
+          '/api/v1/admin/leads?source=careers&limit=1'
+        ).catch(() => null),
+      ]);
       setRoles(data.careersRoles ?? CAREER_OPENINGS);
       setIndustries(data.industries ?? ENTERPRISE_INDUSTRIES);
+      if (applicantsRes) {
+        const total =
+          typeof applicantsRes.pagination?.total === 'number'
+            ? applicantsRes.pagination.total
+            : Array.isArray(applicantsRes.items)
+              ? applicantsRes.items.length
+              : 0;
+        setApplicantsCount(total);
+      }
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to load site modules.');
     } finally {
@@ -318,54 +340,67 @@ export function CareersIndustriesTab() {
     <div className="space-y-6">
       {/* Apple High-Contrast Segmented Control & Balanced Mobile Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[22px] border border-[#d2d2d7]/70 bg-white p-3 sm:p-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-        <div
-          role="tablist"
-          aria-label="Careers, Applicants, and Industries"
-          className="relative grid grid-cols-3 sm:inline-flex items-center rounded-full bg-[#e8e8ed] p-1 w-full sm:w-auto border border-black/[0.04]"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'careers'}
-            onClick={() => setSubTab('careers')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
-              subTab === 'careers'
-                ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
-                : 'text-[#424245] hover:text-[#1d1d1f]'
-            }`}
+        {mode === 'industries' ? (
+          <div className="inline-flex items-center gap-2 px-1">
+            <Building2 className="h-4 w-4 text-[#0071e3] shrink-0" />
+            <span className="text-[14px] font-semibold text-[#1d1d1f]">
+              Industries ({industries.length})
+            </span>
+          </div>
+        ) : (
+          <div
+            role="tablist"
+            aria-label={mode === 'careers' ? 'Roles and Applicants' : 'Careers, Applicants, and Industries'}
+            className={`relative grid ${
+              mode === 'careers' ? 'grid-cols-2' : 'grid-cols-3'
+            } sm:inline-flex items-center rounded-full bg-[#e8e8ed] p-1 w-full sm:w-auto border border-black/[0.04]`}
           >
-            <Briefcase className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
-            <span>Roles ({roles.length})</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'applicants'}
-            onClick={() => setSubTab('applicants')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
-              subTab === 'applicants'
-                ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
-                : 'text-[#424245] hover:text-[#1d1d1f]'
-            }`}
-          >
-            <UserCheck className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
-            <span>Applicants</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'industries'}
-            onClick={() => setSubTab('industries')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
-              subTab === 'industries'
-                ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
-                : 'text-[#424245] hover:text-[#1d1d1f]'
-            }`}
-          >
-            <Building2 className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
-            <span>Industries ({industries.length})</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={subTab === 'careers'}
+              onClick={() => setSubTab('careers')}
+              className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                subTab === 'careers'
+                  ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
+                  : 'text-[#424245] hover:text-[#1d1d1f]'
+              }`}
+            >
+              <Briefcase className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
+              <span>Roles ({roles.length})</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={subTab === 'applicants'}
+              onClick={() => setSubTab('applicants')}
+              className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                subTab === 'applicants'
+                  ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
+                  : 'text-[#424245] hover:text-[#1d1d1f]'
+              }`}
+            >
+              <UserCheck className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
+              <span>Applicants ({applicantsCount})</span>
+            </button>
+            {mode === 'both' && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subTab === 'industries'}
+                onClick={() => setSubTab('industries')}
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-4 py-2 sm:py-1.5 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                  subTab === 'industries'
+                    ? 'bg-[#0071e3] text-white shadow-[0_2px_8px_rgba(0,113,227,0.32)]'
+                    : 'text-[#424245] hover:text-[#1d1d1f]'
+                }`}
+              >
+                <Building2 className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />
+                <span>Industries ({industries.length})</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {subTab !== 'applicants' && (
           <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
@@ -392,7 +427,10 @@ export function CareersIndustriesTab() {
       </div>
 
       {subTab === 'applicants' && (
-        <ApplicationsTab availableRoles={roles.map((r) => r.title)} />
+        <ApplicationsTab
+          availableRoles={roles.map((r) => r.title)}
+          onCountChange={setApplicantsCount}
+        />
       )}
 
       {subTab !== 'applicants' && statusMessage && (
@@ -421,26 +459,24 @@ export function CareersIndustriesTab() {
       ===================================================================== */}
       {subTab === 'careers' && (
         <div className="space-y-4">
-          {roleDraft && (
+          <AdminEditModal
+            open={Boolean(roleDraft)}
+            title={
+              editingRoleIndex === -1
+                ? 'Create New Career Role'
+                : `Edit Role · ${roleDraft?.title || ''}`
+            }
+            subtitle="Updates publish live to the Careers portal when saved."
+            onClose={() => {
+              setRoleDraft(null);
+              setEditingRoleIndex(null);
+            }}
+          >
+            {roleDraft && (
             <form
               onSubmit={(e) => void saveRoleDraft(e)}
-              className="rounded-2xl border-2 border-[#2f78c4]/40 bg-white p-5 sm:p-6 shadow-sm space-y-4"
+              className="space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-black/8 pb-3">
-                <h3 className="text-[17px] font-semibold text-[#1d1d1f]">
-                  {editingRoleIndex === -1 ? 'Create New Career Role' : `Edit Role: ${roleDraft.title}`}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRoleDraft(null);
-                    setEditingRoleIndex(null);
-                  }}
-                  className="rounded-full p-1.5 text-[#6e6e73] hover:bg-black/5"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -590,7 +626,8 @@ export function CareersIndustriesTab() {
                 </button>
               </div>
             </form>
-          )}
+            )}
+          </AdminEditModal>
 
           {roles.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#000048]/20 bg-white p-10 text-center">
@@ -660,28 +697,24 @@ export function CareersIndustriesTab() {
       ===================================================================== */}
       {subTab === 'industries' && (
         <div className="space-y-4">
-          {industryDraft && (
+          <AdminEditModal
+            open={Boolean(industryDraft)}
+            title={
+              editingIndustryIndex === -1
+                ? 'Add New Industry Vertical'
+                : `Edit Industry · ${industryDraft?.name || ''}`
+            }
+            subtitle="Updates publish live to Industries pages when saved."
+            onClose={() => {
+              setIndustryDraft(null);
+              setEditingIndustryIndex(null);
+            }}
+          >
+            {industryDraft && (
             <form
               onSubmit={(e) => void saveIndustryDraft(e)}
-              className="rounded-2xl border-2 border-[#2f78c4]/40 bg-white p-5 sm:p-6 shadow-sm space-y-4"
+              className="space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-black/8 pb-3">
-                <h3 className="text-[17px] font-semibold text-[#1d1d1f]">
-                  {editingIndustryIndex === -1
-                    ? 'Add New Industry Vertical'
-                    : `Edit Industry: ${industryDraft.name}`}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIndustryDraft(null);
-                    setEditingIndustryIndex(null);
-                  }}
-                  className="rounded-full p-1.5 text-[#6e6e73] hover:bg-black/5"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -799,7 +832,8 @@ export function CareersIndustriesTab() {
                 </button>
               </div>
             </form>
-          )}
+            )}
+          </AdminEditModal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {industries.map((ind, index) => (

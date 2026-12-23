@@ -67,15 +67,59 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  role           Role           @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  assignedLeads  Lead[]         @relation("LeadAssignee")
-  leadActivities LeadActivity[]
-  uploadedMedia  MediaAsset[]
-  auditLogs      AuditLog[]
+  role              Role               @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  profile           UserProfile?
+  passwordResetOtps PasswordResetOtp[]
+  submittedLeads    Lead[]             @relation("LeadOwner")
+  assignedLeads     Lead[]             @relation("LeadAssignee")
+  leadActivities    LeadActivity[]
+  uploadedMedia     MediaAsset[]
+  auditLogs         AuditLog[]
 
   @@index([roleId])
   @@index([isActive])
   @@map("users")
+}
+
+// Normalized 1:1 member/user profile (separated from auth credentials in `users`)
+model UserProfile {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @unique @map("user_id") @db.Uuid
+  phone         String?  @unique @db.VarChar(25)
+  phoneVerified Boolean  @default(false) @map("phone_verified")
+  companyName   String?  @map("company_name") @db.VarChar(150)
+  city          String?  @db.VarChar(80)
+  state         String?  @db.VarChar(80)
+  avatarUrl     String?  @map("avatar_url") @db.VarChar(500)
+  resumeUrl     String?  @map("resume_url") @db.VarChar(500)
+  resumeName    String?  @map("resume_name") @db.VarChar(200)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([phone])
+  @@map("user_profiles")
+}
+
+// Normalized mobile OTP challenges for password reset (never stores plaintext OTP)
+model PasswordResetOtp {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  phone       String    @db.VarChar(25)
+  otpHash     String    @map("otp_hash") @db.VarChar(128)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5) @map("max_attempts")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt  DateTime? @map("consumed_at") @db.Timestamptz(6)
+  requestIp   String?   @map("request_ip") @db.VarChar(64)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([phone, createdAt(sort: Desc)])
+  @@map("password_reset_otps")
 }
 
 // ============================================================================
@@ -192,12 +236,14 @@ model Lead {
   userAgent      String?      @map("user_agent") @db.VarChar(300)
   statusId       String       @map("status_id") @db.Uuid
   budgetRangeId  String?      @map("budget_range_id") @db.Uuid
+  userId         String?      @map("user_id") @db.Uuid
   assignedToId   String?      @map("assigned_to_id") @db.Uuid
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   status      LeadStatus     @relation(fields: [statusId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   budgetRange BudgetRange?   @relation(fields: [budgetRangeId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  owner       User?          @relation("LeadOwner", fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   assignedTo  User?          @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   services    LeadService[]
   activities  LeadActivity[]
@@ -205,6 +251,7 @@ model Lead {
   @@index([statusId])
   @@index([statusId, createdAt(sort: Desc)])
   @@index([source, createdAt(sort: Desc)])
+  @@index([userId])
   @@index([assignedToId])
   @@index([budgetRangeId])
   @@index([createdAt(sort: Desc)])

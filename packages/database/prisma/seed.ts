@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { hash } from '@node-rs/argon2';
-import { COMPANY_DEFAULTS, PERMISSIONS } from '@gknit/shared';
+import { COMPANY_DEFAULTS, PERMISSIONS, passwordSchema } from '@gknit/shared';
 
 const prisma = new PrismaClient();
 
@@ -114,12 +114,14 @@ async function main() {
     }
   }
 
-  // 3. Initial Super Admin User (credentials strictly from environment variables with dev fallback)
+  // 3. Initial Super Admin User (credentials strictly from environment variables)
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@gknit.co.in').toLowerCase();
   const adminPassword = (process.env.SEED_ADMIN_PASSWORD || '').trim();
-  if (adminPassword.length < 12) {
+  const passwordCheck = passwordSchema.safeParse(adminPassword);
+  if (!passwordCheck.success) {
+    const reasons = passwordCheck.error.issues.map((issue) => issue.message).join('; ');
     throw new Error(
-      'SEED_ADMIN_PASSWORD must be set in .env with at least 12 characters before running db:seed.'
+      `SEED_ADMIN_PASSWORD in .env does not meet password requirements: ${reasons}.`
     );
   }
   const adminName = process.env.SEED_ADMIN_NAME || 'GKNIT Administrator';

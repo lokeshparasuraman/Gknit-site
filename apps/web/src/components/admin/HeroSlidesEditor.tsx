@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
@@ -100,6 +101,11 @@ export function HeroSlidesEditor() {
   };
 
   const openEdit = (index: number) => {
+    if (editingIndex === index) {
+      setDraft(null);
+      setEditingIndex(null);
+      return;
+    }
     const target = slides[index];
     if (!target) return;
     setEditingIndex(index);
@@ -240,19 +246,34 @@ export function HeroSlidesEditor() {
         )}
       </AnimatePresence>
 
-      {/* Create / Edit Slide Form */}
-      <AnimatePresence>
-        {draft && (
-          <motion.form
-            key="hero-draft-form"
-            initial={{ opacity: 0, y: -10, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.985 }}
-            transition={{ duration: 0.24, ease: APPLE_EASE }}
-            onSubmit={(e) => void saveDraft(e)}
-            className="rounded-2xl border border-[#0071e3]/35 bg-[#f8fafd] p-5 space-y-4"
-          >
-            <div className="flex items-center justify-between border-b border-black/8 pb-3">
+      {/* Create / Edit Slide Modal — portaled to document.body so it ALWAYS centers on the true screen */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {draft && (
+              <motion.div
+                key="hero-modal-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                onClick={() => {
+                  setDraft(null);
+                  setEditingIndex(null);
+                }}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 backdrop-blur-xs p-3 sm:p-5"
+              >
+                <motion.form
+                  key={`hero-draft-${editingIndex ?? 'new'}`}
+                  initial={{ opacity: 0, scale: 0.97, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97, y: 8 }}
+                  transition={{ duration: 0.18, ease: APPLE_EASE }}
+                  onClick={(e) => e.stopPropagation()}
+                  onSubmit={(e) => void saveDraft(e)}
+                  className="w-full max-w-[760px] max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border border-black/10 bg-white shadow-[0_24px_70px_rgba(0,0,0,0.3)]"
+                >
+            <div className="shrink-0 flex items-center justify-between border-b border-black/8 bg-white px-5 sm:px-6 py-3.5">
               <h4 className="text-[15px] font-semibold text-[#1d1d1f]">
                 {editingIndex === -1
                   ? 'Add New Hero Slide'
@@ -260,19 +281,21 @@ export function HeroSlidesEditor() {
               </h4>
               <button
                 type="button"
+                aria-label="Close edit dialog"
                 onClick={() => {
                   setDraft(null);
                   setEditingIndex(null);
                 }}
-                className="rounded-full p-1.5 text-[#6e6e73] hover:bg-black/5"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f5f7] text-[#1d1d1f] hover:bg-black/12 transition-colors shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6e6e73] mb-1">
                   Bottom Tab Label *
                 </label>
                 <input
@@ -281,11 +304,11 @@ export function HeroSlidesEditor() {
                   value={draft.tag}
                   onChange={(e) => setDraft({ ...draft, tag: e.target.value })}
                   placeholder="e.g. WhatsApp & Bots"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6e6e73] mb-1">
                   Top Eyebrow Badge
                 </label>
                 <input
@@ -293,12 +316,12 @@ export function HeroSlidesEditor() {
                   value={draft.eyebrow}
                   onChange={(e) => setDraft({ ...draft, eyebrow: e.target.value })}
                   placeholder="e.g. Official WhatsApp API · Bots & CRM Hosting"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>
-              <div className="md:col-span-2">
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1">
-                  Headline * (press Enter for a line break)
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6e6e73] mb-1">
+                  Headline * (Enter for line break)
                 </label>
                 <textarea
                   rows={2}
@@ -306,22 +329,22 @@ export function HeroSlidesEditor() {
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                   placeholder={'Reply Faster.\nSell on WhatsApp 24/7.'}
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5 text-[13px] leading-snug text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>
-              <div className="md:col-span-2">
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6e6e73] mb-1">
                   Description / Subtitle
                 </label>
                 <textarea
                   rows={2}
                   value={draft.subtitle}
                   onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })}
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5 text-[13px] leading-snug text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6e6e73] mb-1">
                   Primary Button Text
                 </label>
                 <input
@@ -329,11 +352,11 @@ export function HeroSlidesEditor() {
                   value={draft.primaryCta}
                   onChange={(e) => setDraft({ ...draft, primaryCta: e.target.value })}
                   placeholder="Explore WhatsApp"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6e6e73] mb-1">
                   Primary Button Link
                 </label>
                 <input
@@ -341,11 +364,11 @@ export function HeroSlidesEditor() {
                   value={draft.primaryHref}
                   onChange={(e) => setDraft({ ...draft, primaryHref: e.target.value })}
                   placeholder="/solutions/whatsapp-automation"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] font-mono text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5 text-[12.5px] font-mono text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6e6e73] mb-1">
                   Secondary Button Text (optional)
                 </label>
                 <input
@@ -353,11 +376,11 @@ export function HeroSlidesEditor() {
                   value={draft.secondaryCta}
                   onChange={(e) => setDraft({ ...draft, secondaryCta: e.target.value })}
                   placeholder="Try Live Demo"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5 text-[13px] text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-[#6e6e73] mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.05em] text-[#6e6e73] mb-1">
                   Secondary Button Link
                 </label>
                 <input
@@ -365,7 +388,7 @@ export function HeroSlidesEditor() {
                   value={draft.secondaryHref}
                   onChange={(e) => setDraft({ ...draft, secondaryHref: e.target.value })}
                   placeholder="/contact"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-[13px] font-mono text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-1.5 text-[12.5px] font-mono text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none"
                 />
               </div>
             </div>
@@ -376,8 +399,9 @@ export function HeroSlidesEditor() {
               onChange={(url) => setDraft({ ...draft, imageUrl: url })}
               folder="hero"
             />
+            </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="shrink-0 flex items-center justify-end gap-2 border-t border-black/8 bg-white px-5 sm:px-6 py-3">
               <button
                 type="button"
                 onClick={() => {
@@ -397,9 +421,12 @@ export function HeroSlidesEditor() {
                 {saving ? 'Saving...' : 'Save Slide'}
               </button>
             </div>
-          </motion.form>
+                </motion.form>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
 
       {/* Slide Cards List */}
       <div className="grid grid-cols-1 gap-3">

@@ -150,6 +150,7 @@ export function SettingsTab() {
           </button>
         </div>
 
+        <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-[13px]">
           {[
             { label: 'Brand Name', key: 'brandName' as const },
@@ -207,6 +208,7 @@ export function SettingsTab() {
               className="w-full rounded-xl border border-black/15 bg-[#f8fafc] p-3 text-[13px] focus:border-[#2f78c4] focus:bg-white focus:outline-none"
             />
           </div>
+        </div>
         </div>
       </form>
 

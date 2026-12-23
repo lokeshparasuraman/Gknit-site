@@ -21,6 +21,7 @@ import {
   type NewsroomItem,
 } from '@/lib/enterprise-data';
 import { AdminImagePicker } from './AdminImagePicker';
+import { AdminEditModal } from './AdminEditModal';
 
 interface SiteModulesResponse {
   insights: InsightArticle[] | null;
@@ -51,8 +52,14 @@ function slugify(value: string): string {
  * Apple-styled Admin editor for Insights & Research articles and Newsroom & Events.
  * All additions, edits, and deletions persist directly to PostgreSQL and sync live.
  */
-export function InsightsNewsroomTab() {
-  const [subTab, setSubTab] = useState<'insights' | 'newsroom'>('insights');
+export function InsightsNewsroomTab({
+  mode = 'both',
+}: {
+  mode?: 'insights' | 'newsroom' | 'both';
+}) {
+  const [subTab, setSubTab] = useState<'insights' | 'newsroom'>(
+    mode === 'newsroom' ? 'newsroom' : 'insights'
+  );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -324,6 +331,7 @@ const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
     <div className="space-y-6">
       {/* Apple High-Contrast Segmented Control & Balanced Mobile Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[22px] border border-[#d2d2d7]/70 bg-white p-3 sm:p-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+        {mode === 'both' ? (
         <div
           role="tablist"
           aria-label="Insights and Newsroom"
@@ -368,6 +376,25 @@ const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
             <span>Newsroom ({newsroom.length})</span>
           </button>
         </div>
+        ) : (
+          <div className="inline-flex items-center gap-2 px-1">
+            {mode === 'insights' ? (
+              <>
+                <Sparkles className="h-4 w-4 text-[#0071e3] shrink-0" />
+                <span className="text-[14px] font-semibold text-[#1d1d1f]">
+                  Insights ({insights.length})
+                </span>
+              </>
+            ) : (
+              <>
+                <Newspaper className="h-4 w-4 text-[#0071e3] shrink-0" />
+                <span className="text-[14px] font-semibold text-[#1d1d1f]">
+                  Newsroom ({newsroom.length})
+                </span>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
           <button
@@ -433,26 +460,24 @@ const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
       ===================================================================== */}
       {subTab === 'insights' && (
         <div className="space-y-4">
-          {insightDraft && (
+          <AdminEditModal
+            open={Boolean(insightDraft)}
+            title={
+              editingInsightIndex === -1
+                ? 'Create New Insight Article'
+                : `Edit Insight · ${insightDraft?.title || ''}`
+            }
+            subtitle="Publishes live to Insights when saved."
+            onClose={() => {
+              setInsightDraft(null);
+              setEditingInsightIndex(null);
+            }}
+          >
+            {insightDraft && (
             <form
               onSubmit={(e) => void saveInsightDraft(e)}
-              className="rounded-3xl border border-[#0071e3]/35 bg-white p-5 sm:p-6 shadow-sm space-y-4"
+              className="space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-black/8 pb-3">
-                <h3 className="text-[17px] font-semibold text-[#1d1d1f]">
-                  {editingInsightIndex === -1 ? 'Create New Insight Article' : `Edit: ${insightDraft.title}`}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInsightDraft(null);
-                    setEditingInsightIndex(null);
-                  }}
-                  className="rounded-full p-1.5 text-[#6e6e73] hover:bg-black/5"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -632,7 +657,8 @@ const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
                 </div>
               </div>
             </form>
-          )}
+            )}
+          </AdminEditModal>
 
           {insights.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-black/15 bg-white p-10 text-center">
@@ -695,26 +721,24 @@ const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
       ===================================================================== */}
       {subTab === 'newsroom' && (
         <div className="space-y-4">
-          {newsDraft && (
+          <AdminEditModal
+            open={Boolean(newsDraft)}
+            title={
+              editingNewsIndex === -1
+                ? 'Create Newsroom Item'
+                : `Edit Newsroom · ${newsDraft?.title || ''}`
+            }
+            subtitle="Publishes live to Newsroom when saved."
+            onClose={() => {
+              setNewsDraft(null);
+              setEditingNewsIndex(null);
+            }}
+          >
+            {newsDraft && (
             <form
               onSubmit={(e) => void saveNewsDraft(e)}
-              className="rounded-3xl border border-[#0071e3]/35 bg-white p-5 sm:p-6 shadow-sm space-y-4"
+              className="space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-black/8 pb-3">
-                <h3 className="text-[17px] font-semibold text-[#1d1d1f]">
-                  {editingNewsIndex === -1 ? 'Create Newsroom Item' : `Edit: ${newsDraft.title}`}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNewsDraft(null);
-                    setEditingNewsIndex(null);
-                  }}
-                  className="rounded-full p-1.5 text-[#6e6e73] hover:bg-black/5"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
@@ -820,7 +844,8 @@ const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
                 </button>
               </div>
             </form>
-          )}
+            )}
+          </AdminEditModal>
 
           {newsroom.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-black/15 bg-white p-10 text-center">

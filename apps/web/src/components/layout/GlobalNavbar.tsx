@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Globe,
   Search,
+  User,
   X,
 } from 'lucide-react';
 import { GknitLogo } from '@/components/brand/GknitLogo';
@@ -549,7 +550,7 @@ export function GlobalNavbar({
       >
         <nav
           aria-label="Global Navigation"
-          className="mx-auto flex h-full max-w-[1060px] items-center justify-between px-4 sm:px-6"
+          className="flex h-full w-full items-center justify-between px-4 sm:px-8 lg:px-12 xl:px-16"
         >
           {/* Left slot: GKNIT Logo (crossfades to Back chevron inside mobile submenu) */}
           <div className="relative flex items-center h-full min-w-9 shrink-0">
@@ -632,9 +633,9 @@ export function GlobalNavbar({
                     onClick={closeAllMenus}
                     onFocus={() => openDesktopMenu(section.id)}
                     aria-expanded={isOpen}
-                    className={`px-1 py-1 text-[12px] font-normal tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4] rounded ${active || isOpen
-                        ? 'text-[#1d1d1f] font-medium'
-                        : 'text-[#1d1d1f]/75 hover:text-[#1d1d1f]'
+                    className={`px-2 py-1 text-[14px] lg:text-[15px] tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4] rounded ${active || isOpen
+                        ? 'text-[#1d1d1f] font-semibold'
+                        : 'text-[#1d1d1f]/80 font-medium hover:text-[#1d1d1f]'
                       }`}
                   >
                     {section.label}
@@ -700,6 +701,15 @@ export function GlobalNavbar({
               <Globe className="h-[13.5px] w-[13.5px] stroke-[1.8]" />
               <span className="hidden sm:inline">{currentRegion.code}</span>
             </motion.button>
+
+            <Link
+              href="/account"
+              aria-label="Account & Profile"
+              title="Account & Profile"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#1d1d1f]/80 hover:bg-black/[0.045] hover:text-[#1d1d1f] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f78c4]"
+            >
+              <User className="h-[15px] w-[15px] stroke-[1.8]" />
+            </Link>
 
             {/* Signature 2-Line Hamburger that smoothly morphs into X */}
             <button
@@ -772,20 +782,20 @@ export function GlobalNavbar({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: APPLE_EASE }}
-              className="mx-auto max-w-[1040px] px-6 pt-10 pb-12 grid grid-cols-12 gap-10"
+              className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 pt-10 pb-12 grid grid-cols-12 gap-10"
             >
-              {/* Primary Column — Apple 22px–24px Semibold */}
+              {/* Primary Column — Clean Large Semibold */}
               <div className="col-span-5">
-                <p className="text-[12px] font-normal text-[#6e6e73] mb-3.5">
+                <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
                   {activeDesktopSection.primaryHeading}
                 </p>
-                <ul className="space-y-2">
+                <ul className="space-y-2.5">
                   {activeDesktopSection.primaryLinks.map((item) => (
                     <li key={`${item.href}-${item.label}`}>
                       <Link
                         href={item.href}
                         onClick={() => handleNavLinkClick(item.href)}
-                        className="block text-[21px] font-semibold tracking-[-0.022em] leading-[1.24] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
+                        className="block text-[24px] lg:text-[26px] font-semibold tracking-[-0.025em] leading-[1.24] text-[#1d1d1f] hover:text-[#0066cc] transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -794,12 +804,12 @@ export function GlobalNavbar({
                 </ul>
               </div>
 
-              {/* Secondary Column — Apple 13px Medium */}
+              {/* Secondary Column — Clean 15px Medium */}
               <div className="col-span-4">
-                <p className="text-[12px] font-normal text-[#6e6e73] mb-3.5">
+                <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
                   {activeDesktopSection.secondaryHeading}
                 </p>
-                <ul className="space-y-2.5 text-[13px] font-medium text-[#1d1d1f]/85">
+                <ul className="space-y-3 text-[15px] font-medium text-[#1d1d1f]/85">
                   {activeDesktopSection.secondaryLinks.map((item) => (
                     <li key={`${item.href}-${item.label}`}>
                       <Link
@@ -816,10 +826,10 @@ export function GlobalNavbar({
 
               {/* Tertiary Column — Utility & Direct Actions */}
               <div className="col-span-3">
-                <p className="text-[12px] font-normal text-[#6e6e73] mb-3.5">
+                <p className="text-[13.5px] font-medium text-[#6e6e73] mb-4">
                   {activeDesktopSection.tertiaryHeading}
                 </p>
-                <ul className="space-y-2.5 text-[13px] font-medium text-[#1d1d1f]/85">
+                <ul className="space-y-3 text-[15px] font-medium text-[#1d1d1f]/85">
                   {activeDesktopSection.tertiaryLinks.map((item) => {
                     const isExternalProtocol =
                       item.href.startsWith('tel:') || item.href.startsWith('mailto:');
@@ -864,7 +874,7 @@ export function GlobalNavbar({
             transition={{ duration: 0.24, ease: APPLE_EASE }}
             className="fixed top-12 lg:top-11 inset-x-0 z-60 max-h-[calc(100dvh-48px)] lg:max-h-[calc(100dvh-44px)] overflow-y-auto border-b border-black/8 bg-[#f8fafc] text-[#1d1d1f] shadow-[0_24px_54px_rgba(0,0,0,0.14)]"
           >
-            <div className="mx-auto max-w-[1040px] px-5 sm:px-8 py-8 sm:py-10">
+            <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-8 sm:py-10">
               <div className="flex items-center gap-3 pb-3.5 border-b border-black/8">
                 <Search className="h-5 w-5 shrink-0 text-[#6e6e73]" />
                 <input
@@ -1090,7 +1100,7 @@ export function GlobalNavbar({
             transition={{ duration: 0.24, ease: APPLE_EASE }}
             className="fixed top-12 lg:top-11 inset-x-0 z-60 max-h-[calc(100dvh-48px)] overflow-y-auto border-b border-black/8 bg-[#f8fafc] text-[#1d1d1f] shadow-[0_24px_54px_rgba(0,0,0,0.14)]"
           >
-            <div className="mx-auto max-w-[1040px] px-5 sm:px-8 py-8 sm:py-10">
+            <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-8 sm:py-10">
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-6 border-b border-black/8">
                 <div>
                   <p className="text-[12px] text-[#6e6e73]">Global Locations &amp; Delivery Desks</p>

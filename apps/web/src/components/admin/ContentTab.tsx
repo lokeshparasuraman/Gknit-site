@@ -41,7 +41,13 @@ interface NewsletterItem {
   createdAt: string;
 }
 
-export function ContentTab() {
+export function ContentTab({
+  mode = 'all',
+}: {
+  mode?: 'all' | 'impacts' | 'media';
+}) {
+  const showMedia = mode === 'all' || mode === 'media';
+  const showImpacts = mode === 'all' || mode === 'impacts';
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
   const [caseStudies, setCaseStudies] = useState<CaseStudyItem[]>([]);
@@ -147,6 +153,7 @@ export function ContentTab() {
       )}
 
       {/* Media Uploads */}
+      {showMedia && (
       <section className="rounded-2xl border border-black/7 bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -198,8 +205,10 @@ export function ContentTab() {
           </div>
         )}
       </section>
+      )}
 
       {/* Testimonials */}
+      {showImpacts && (
       <section className="rounded-2xl border border-black/7 bg-white p-6 space-y-4">
         <h3 className="text-[16px] font-semibold text-[#1d1d1f]">Verified Client Testimonials</h3>
         <form onSubmit={addTestimonial} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -265,8 +274,10 @@ export function ContentTab() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Case Studies */}
+      {showImpacts && (
       <section className="rounded-2xl border border-black/7 bg-white p-6 space-y-4">
         <h3 className="text-[16px] font-semibold text-[#1d1d1f]">Case Studies</h3>
         <form onSubmit={addCaseStudy} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
@@ -372,8 +383,10 @@ export function ContentTab() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Newsletter Subscribers */}
+      {showMedia && (
       <section className="rounded-2xl border border-black/7 bg-white p-6 space-y-3">
         <h3 className="text-[16px] font-semibold text-[#1d1d1f]">
           Newsletter Subscribers ({subscribers.length})
@@ -405,6 +418,7 @@ export function ContentTab() {
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

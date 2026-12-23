@@ -6,6 +6,7 @@ import { Check, ChevronDown, ExternalLink, Save } from 'lucide-react';
 import { adminFetch } from '@/lib/api';
 import type { PageDto, PageSectionDto } from '@/lib/types';
 import { AdminImagePicker } from './AdminImagePicker';
+import { AdminEditModal } from './AdminEditModal';
 import { HeroSlidesEditor } from './HeroSlidesEditor';
 import { HomeSectionsEditor } from './HomeSectionsEditor';
 
@@ -18,7 +19,13 @@ function formatSectionLabel(sectionKey: string): string {
   return cleaned.replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
-export function CmsTab() {
+export function CmsTab({
+  initialPageSlug = 'home',
+  excludeHome = false,
+}: {
+  initialPageSlug?: string;
+  excludeHome?: boolean;
+}) {
   const [pages, setPages] = useState<PageDto[]>([]);
   const [selectedPageId, setSelectedPageId] = useState<string>('');
   const [expandedSectionId, setExpandedSectionId] = useState<string | null>(null);
@@ -29,12 +36,15 @@ export function CmsTab() {
     setLoading(true);
     try {
       const res = await adminFetch<{ pages: PageDto[] }>('/api/v1/admin/pages');
-      setPages(res.pages);
-      if (res.pages.length > 0) {
-        if (!preserveSelection || !selectedPageId || !res.pages.some((p) => p.id === selectedPageId)) {
-          const home = res.pages.find((p) => p.slug === 'home') ?? res.pages[0];
-          setSelectedPageId(home.id);
-          setExpandedSectionId(home.sections[0]?.id ?? null);
+      const filtered = excludeHome
+        ? res.pages.filter((p) => p.slug !== 'home')
+        : res.pages;
+      setPages(filtered);
+      if (filtered.length > 0) {
+        if (!preserveSelection || !selectedPageId || !filtered.some((p) => p.id === selectedPageId)) {
+          const initial = filtered.find((p) => p.slug === initialPageSlug) ?? filtered[0];
+          setSelectedPageId(initial.id);
+          setExpandedSectionId(initial.sections[0]?.id ?? null);
         }
       }
     } finally {
@@ -296,12 +306,17 @@ function SectionRow({
         </div>
       </div>
 
-      {/* Focused Editor Body */}
-      {isExpanded && (
+      <AdminEditModal
+        open={isExpanded}
+        title={`Edit Section · ${label}`}
+        subtitle="Changes appear live on your public website once saved."
+        onClose={onToggleExpand}
+      >
         <form
           onSubmit={(e) => void handleSave(e)}
-          className="px-6 pb-6 pt-2 bg-[#fbfbfd]/70 space-y-5"
+          className="space-y-4"
         >
+          <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-[13px] font-semibold text-[#1d1d1f] mb-0.5">
@@ -395,6 +410,7 @@ function SectionRow({
               folder="cms"
             />
           </div>
+          </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-1">
             <button
@@ -414,7 +430,7 @@ function SectionRow({
             </button>
           </div>
         </form>
-      )}
+      </AdminEditModal>
     </div>
   );
 }

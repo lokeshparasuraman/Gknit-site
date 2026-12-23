@@ -11,6 +11,14 @@ export const paginationQuerySchema = z.object({
 });
 
 // Auth
+export const passwordSchema = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .regex(/[A-Z]/, 'Password must include an uppercase letter')
+  .regex(/[a-z]/, 'Password must include a lowercase letter')
+  .regex(/[0-9]/, 'Password must include a number')
+  .regex(/[^A-Za-z0-9]/, 'Password must include a special character');
+
 export const loginSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
@@ -18,12 +26,7 @@ export const loginSchema = z.object({
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(8),
-  newPassword: z
-    .string()
-    .min(10, 'New password must be at least 10 characters')
-    .regex(/[A-Z]/, 'Password must include an uppercase letter')
-    .regex(/[a-z]/, 'Password must include a lowercase letter')
-    .regex(/[0-9]/, 'Password must include a number'),
+  newPassword: passwordSchema,
 });
 
 // Leads & Inquiries
@@ -216,12 +219,7 @@ export const newsletterSubscribeSchema = z.object({
 export const createUserSchema = z.object({
   email: z.string().trim().email().max(160),
   fullName: z.string().trim().min(2).max(120),
-  password: z
-    .string()
-    .min(10, 'Password must be at least 10 characters')
-    .regex(/[A-Z]/, 'Password must include an uppercase letter')
-    .regex(/[a-z]/, 'Password must include a lowercase letter')
-    .regex(/[0-9]/, 'Password must include a number'),
+  password: passwordSchema,
   roleId: z.string().uuid(),
   isActive: z.boolean().default(true),
 });
@@ -230,7 +228,7 @@ export const updateUserSchema = z.object({
   fullName: z.string().trim().min(2).max(120).optional(),
   roleId: z.string().uuid().optional(),
   isActive: z.boolean().optional(),
-  password: z.string().min(10).optional(),
+  password: passwordSchema.optional(),
 });
 
 export const updateRolePermissionsSchema = z.object({

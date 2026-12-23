@@ -20,15 +20,24 @@ export default function AdminLoginPage() {
     setError('');
     setLoading(true);
     try {
-      const res = await adminFetch<{ user?: unknown }>('/api/v1/auth/login', {
+      const res = await adminFetch<{ user?: { roleCode?: string; permissions?: string[] } }>('/api/v1/admin/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      if (res?.user && typeof window !== 'undefined') {
-        try {
-          window.sessionStorage.setItem('gknit_admin_user', JSON.stringify(res.user));
-        } catch {
-          // ignore storage errors
+      if (res?.user) {
+        const isAdmin =
+          res.user.roleCode === 'super_admin' ||
+          (res.user.roleCode !== 'member' && (res.user.permissions?.length ?? 0) > 0);
+        if (!isAdmin) {
+          router.replace('/account');
+          return;
+        }
+        if (typeof window !== 'undefined') {
+          try {
+            window.sessionStorage.setItem('gknit_admin_user', JSON.stringify(res.user));
+          } catch {
+            // ignore storage errors
+          }
         }
       }
       router.replace('/admin');
@@ -120,11 +129,7 @@ export default function AdminLoginPage() {
             <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
           </button>
 
-          <div className="pt-3 border-t border-black/6 flex items-center justify-between text-[12px] text-[#6e6e73]">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#0066cc]" />
-              Argon2id + HttpOnly Session
-            </span>
+          <div className="pt-3 border-t border-black/6 flex items-center justify-end text-[12px] text-[#6e6e73]">
             <Link href="/" className="inline-flex items-center gap-1 hover:text-[#1d1d1f]">
               <ArrowLeft className="h-3.5 w-3.5" />
               Website

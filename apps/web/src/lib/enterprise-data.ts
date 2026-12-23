@@ -76,10 +76,10 @@ export interface HeroSlideItem {
 export const DEFAULT_HERO_SLIDES: HeroSlideItem[] = [
   {
     id: 'enterprise-ai',
-    eyebrow: 'GKNIT · Smart Tech for Growing Businesses',
-    title: 'Smart Tech for\nGrowing Businesses.',
+    eyebrow: 'GKNIT · Built for Growing Teams',
+    title: 'Less busywork.\nMore real growth.',
     subtitle:
-      'Websites, WhatsApp automation, cloud calling, and LeadMithra CRM—built simply to bring you more customers and save hours every day.',
+      'Websites, WhatsApp automation, cloud voice, and LeadMithra CRM—designed simply so your team spends more time with customers and less time chasing tasks.',
     primaryCta: 'Explore Services',
     primaryHref: '/solutions',
     secondaryCta: 'Talk to Us',
@@ -89,10 +89,10 @@ export const DEFAULT_HERO_SLIDES: HeroSlideItem[] = [
   },
   {
     id: 'whatsapp-automation',
-    eyebrow: 'Official WhatsApp API · Bots & CRM Hosting',
-    title: 'Reply Faster.\nSell on WhatsApp 24/7.',
+    eyebrow: 'WhatsApp Business API & Smart Bots',
+    title: 'Every message answered.\nEven while you sleep.',
     subtitle:
-      'Run official WhatsApp Business API, smart reply bots, safe broadcasts, and your own managed WhatsApp CRM from one simple workspace.',
+      'Turn everyday WhatsApp chats into instant replies, catalog shares, and booked orders—from one calm workspace your whole team can share.',
     primaryCta: 'Explore WhatsApp',
     primaryHref: '/solutions/whatsapp-automation',
     secondaryCta: 'Talk to Us',
@@ -102,10 +102,10 @@ export const DEFAULT_HERO_SLIDES: HeroSlideItem[] = [
   },
   {
     id: 'cloud-voice',
-    eyebrow: 'Cloud Voice & CCaaS · IVR, Bulk Voice & SIP',
-    title: 'Sound Like a Big Brand\non Every Call.',
+    eyebrow: 'Cloud Telephony · IVR & Voice',
+    title: 'Every call connected.\nNever miss a customer.',
     subtitle:
-      'One business number for your whole team with Tamil & English IVR menus, call recording, bulk voice alerts, and zero missed leads.',
+      'Give your entire team one trusted business number with Tamil and English IVR greetings, crystal-clear recording, and instant missed-call alerts.',
     primaryCta: 'Explore Cloud Voice',
     primaryHref: '/solutions/cloud-voice',
     secondaryCta: 'Talk to Us',
@@ -115,10 +115,10 @@ export const DEFAULT_HERO_SLIDES: HeroSlideItem[] = [
   },
   {
     id: 'crm-growth',
-    eyebrow: 'LeadMithra CRM · Meta Ads & Sales Analytics',
-    title: 'Capture Every Lead.\nClose More Deals.',
+    eyebrow: 'LeadMithra CRM & Meta Ads',
+    title: 'One calm place\nfor every customer.',
     subtitle:
-      'Connect Facebook & Instagram ads, website forms, and WhatsApp chats straight into LeadMithra CRM with live sales tracking.',
+      'Bring website forms, Meta ads, WhatsApp chats, and phone inquiries together automatically—so no good lead ever slips through the cracks.',
     primaryCta: 'Explore CRM',
     primaryHref: '/solutions/crm-lead-management',
     secondaryCta: 'Check Your Readiness',
