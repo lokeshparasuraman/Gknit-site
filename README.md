@@ -17,8 +17,9 @@ gknit/
 │   ├── database/       PostgreSQL + Prisma schema, migrations, and seed script
 │   └── shared/         Shared validation schemas, roles, and defaults
 ├── scripts/
-│   ├── dev.sh          Linux launcher (loads .env, builds shared, migrates DB, runs API + Web)
-│   └── dev.mjs         Parallel dev runner for API and Web
+│   ├── dev.sh          Linux dev launcher (loads .env, builds shared, migrates DB, calls dev.mjs)
+│   ├── dev.mjs         Cross-platform runner that starts API + Web together in one terminal
+│   └── deploy.sh       Linux production deploy (installs deps, migrates DB, builds, starts/restarts PM2)
 ├── deploy/windows/     Windows PowerShell dev & production scripts
 ├── docs/               API, database ERD, and deployment docs
 └── ecosystem.config.cjs
@@ -130,6 +131,16 @@ ssh -N -L 3100:127.0.0.1:3100 -L 4100:127.0.0.1:4100 USER@SERVER_IP
 
 ---
 
+## Scripts Overview (`scripts/`)
+
+| Script | Purpose | When to use |
+| :--- | :--- | :--- |
+| `bash scripts/dev.sh` | Loads `.env`, builds `@gknit/shared`, runs Prisma generate + migrate, then launches `scripts/dev.mjs`. | Daily development on Linux (`bash scripts/dev.sh --seed` for a fresh empty DB). |
+| `node scripts/dev.mjs` (`npm run dev`) | Starts **`@gknit/api`** and **`@gknit/web`** in parallel in one terminal (Windows & Linux) and stops both cleanly on `Ctrl+C`. | Called automatically by `dev.sh`, or run directly when `.env` and DB are already ready. |
+| `bash scripts/deploy.sh` | Installs deps (`npm ci`), builds `@gknit/shared`, migrates DB, builds API + Web, and starts/restarts PM2 for **`https://www.gknit.co.in`**. | Deploying or updating the live production Linux server (`--seed` only for a brand-new empty DB). |
+
+---
+
 ## Production (`https://www.gknit.co.in`)
 
 Set these values in your server `.env` before deploying:
@@ -137,21 +148,19 @@ Set these values in your server `.env` before deploying:
 ```env
 NODE_ENV=production
 COOKIE_SECURE=true
+API_PORT=4001
+WEB_PORT=3001
 CORS_ORIGIN=https://www.gknit.co.in,https://gknit.co.in
 NEXT_PUBLIC_SITE_URL=https://www.gknit.co.in
 NEXT_PUBLIC_API_URL=https://www.gknit.co.in
 PUBLIC_API_URL=https://www.gknit.co.in
-INTERNAL_API_URL=http://127.0.0.1:4100
+INTERNAL_API_URL=http://127.0.0.1:4001
 ```
 
-Reverse-proxy `www.gknit.co.in` (HTTPS) to Next.js on `127.0.0.1:3100` (Next.js already proxies `/api/v1/*` and `/uploads/*` to `127.0.0.1:4100`), then run:
+Reverse-proxy `www.gknit.co.in` (HTTPS) to Next.js on `127.0.0.1:3001` (Next.js already proxies `/api/v1/*` and `/uploads/*` to `127.0.0.1:4001`), then run:
 
 ```bash
-npm ci
-npm run db:generate
-npm run db:migrate:deploy
-npm run build
-npm run pm2:start
+bash scripts/deploy.sh
 ```
 
 ---

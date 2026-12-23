@@ -765,7 +765,7 @@ const adminLoginSchema = loginSchema.extend({
         action: 'auth.account_deleted_by_user',
         entityType: 'user',
         entityId: null,
-        metadata: {
+        oldValues: {
           email: user.email,
           phone: user.profile?.phone || null,
         },

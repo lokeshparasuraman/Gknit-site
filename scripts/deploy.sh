@@ -37,9 +37,11 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   export "$key=$val"
 done < .env
 
-API_PORT="${API_PORT:-4100}"
-WEB_PORT="${WEB_PORT:-3100}"
+API_PORT="${API_PORT:-4001}"
+WEB_PORT="${WEB_PORT:-3001}"
 export NODE_ENV="production"
+export API_PORT
+export WEB_PORT
 export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-$PUBLIC_DOMAIN}"
 export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-$PUBLIC_DOMAIN}"
 export PUBLIC_API_URL="${PUBLIC_API_URL:-$PUBLIC_DOMAIN}"
