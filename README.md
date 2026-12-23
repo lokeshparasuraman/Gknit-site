@@ -130,6 +130,32 @@ ssh -N -L 3100:127.0.0.1:3100 -L 4100:127.0.0.1:4100 USER@SERVER_IP
 
 ---
 
+## Production (`https://www.gknit.co.in`)
+
+Set these values in your server `.env` before deploying:
+
+```env
+NODE_ENV=production
+COOKIE_SECURE=true
+CORS_ORIGIN=https://www.gknit.co.in,https://gknit.co.in
+NEXT_PUBLIC_SITE_URL=https://www.gknit.co.in
+NEXT_PUBLIC_API_URL=https://www.gknit.co.in
+PUBLIC_API_URL=https://www.gknit.co.in
+INTERNAL_API_URL=http://127.0.0.1:4100
+```
+
+Reverse-proxy `www.gknit.co.in` (HTTPS) to Next.js on `127.0.0.1:3100` (Next.js already proxies `/api/v1/*` and `/uploads/*` to `127.0.0.1:4100`), then run:
+
+```bash
+npm ci
+npm run db:generate
+npm run db:migrate:deploy
+npm run build
+npm run pm2:start
+```
+
+---
+
 ## Security Notes
 - Never commit `.env`, API keys, database credentials, or uploaded files.
 - Use `COOKIE_SECURE=true` and `NODE_ENV=production` when serving over HTTPS.
