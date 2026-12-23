@@ -14,11 +14,14 @@ out/
 build/
 *.tsbuildinfo
 
-# Environment Files & Secrets (NEVER commit .env)
+# Environment Files & Secrets (NEVER commit .env or keys)
 .env
-.env.local
-.env.*.local
-.env.production
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
 
 # Database Dumps & Backups (keep schema.sql & migrations/ tracked)
 *-dump.sql
@@ -26,13 +29,19 @@ build/
 *.sql.gz
 *.bak
 
-# Runtime Uploads & Logs
+# Runtime Uploads, Logs & Temp Files
 uploads/
 apps/api/uploads/*
 !apps/api/uploads/.gitkeep
+logs/
 *.log
+*.pid
 npm-debug.log*
 pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.cache/
+.turbo/
 
 # Testing Artifacts
 coverage/
@@ -42,4 +51,9 @@ test-results/
 # OS & Editor Noise
 .DS_Store
 Thumbs.db
+Desktop.ini
+.idea/
+*.swp
+*.swo
 *.tmp
+*~
