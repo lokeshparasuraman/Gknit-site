@@ -11,6 +11,7 @@ import {
   Lock,
   LogOut,
   Save,
+  Trash2,
   User,
 } from 'lucide-react';
 import { GknitLogo } from '@/components/brand/GknitLogo';
@@ -80,6 +81,9 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   const isAdminUser = (u: ProfileUser) =>
     u.roleCode === 'super_admin' || (u.roleCode !== 'member' && u.permissions.length > 0);
@@ -280,6 +284,35 @@ export default function AccountPage() {
     setUser(null);
     setActivity([]);
     setNotice('Signed out.');
+  }
+
+  async function handleDeleteAccount(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) return;
+    setError('');
+    setNotice('');
+    setDeleting(true);
+    try {
+      const res = await adminFetch<{ message?: string }>('/api/v1/auth/profile', {
+        method: 'DELETE',
+        body: JSON.stringify({ confirmIdentifier: deleteConfirmInput.trim() }),
+      });
+      try {
+        window.sessionStorage.removeItem('gknit_admin_user');
+      } catch {
+        // ignore
+      }
+      setUser(null);
+      setActivity([]);
+      setShowDeleteConfirm(false);
+      setDeleteConfirmInput('');
+      setAuthMode('login');
+      setNotice(res.message || 'Your account has been permanently deleted.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete account.');
+    } finally {
+      setDeleting(false);
+    }
   }
 
   if (checking) {
@@ -798,6 +831,84 @@ export default function AccountPage() {
             )}
           </section>
         </div>
+
+        {/* Clean Flat Delete Account Section (member accounts only) */}
+        {!isAdminUser(user) && (
+          <section className="border-t border-[#e5e7eb] pt-7">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-[15px] font-semibold text-[#1d1d1f]">Delete Account</h2>
+                <p className="text-[13px] text-[#71717a] mt-0.5">
+                  Permanently remove your profile ({user.email}
+                  {phoneDraft ? ` · ${phoneDraft}` : ''}) and saved details from GKNIT.
+                </p>
+              </div>
+              {!showDeleteConfirm && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setShowDeleteConfirm(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto rounded-lg border border-rose-200 bg-white px-4 py-2 text-[13px] font-medium text-rose-700 hover:bg-rose-50 transition-colors"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete Account
+                </button>
+              )}
+            </div>
+
+            {showDeleteConfirm && (
+              <form
+                onSubmit={handleDeleteAccount}
+                className="mt-4 max-w-[560px] rounded-lg border border-rose-200 bg-rose-50/40 p-4 space-y-3"
+              >
+                <p className="text-[13px] text-[#3f3f46]">
+                  This action cannot be undone. Type your email address (
+                  <strong>{user.email}</strong>)
+                  {phoneDraft ? (
+                    <>
+                      {' '}
+                      or mobile number (<strong>{phoneDraft}</strong>)
+                    </>
+                  ) : null}{' '}
+                  to confirm permanent deletion.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="text"
+                    required
+                    value={deleteConfirmInput}
+                    onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                    placeholder={phoneDraft ? `${user.email} or ${phoneDraft}` : user.email}
+                    className="flex-1 rounded-lg border border-rose-200 bg-white px-3.5 py-2 text-[13.5px] text-[#1d1d1f] focus:border-rose-500 focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDeleteConfirm(false);
+                        setDeleteConfirmInput('');
+                      }}
+                      disabled={deleting}
+                      className="rounded-lg border border-[#d4d4d8] bg-white px-3.5 py-2 text-[13px] font-medium text-[#3f3f46] hover:bg-[#f4f4f5]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={deleting || !deleteConfirmInput.trim()}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-[13px] font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      {deleting ? 'Deleting...' : 'Confirm Delete'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

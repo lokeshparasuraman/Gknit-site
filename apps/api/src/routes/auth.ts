@@ -49,6 +49,14 @@ const verifyOtpResetSchema = z.object({
   newPassword: passwordSchema,
 });
 
+const deleteAccountSchema = z.object({
+  confirmIdentifier: z
+    .string()
+    .trim()
+    .min(3, 'Enter your email address or 10-digit mobile number to confirm.')
+    .max(160),
+});
+
 function normalizePhoneDigits(raw: string): string {
   const digits = raw.replace(/\D/g, '');
   return digits.length > 10 && digits.startsWith('91') && digits.length === 12 ? digits : digits;
@@ -665,6 +673,106 @@ const adminLoginSchema = loginSchema.extend({
 
       primeAuthUserCache({ ...request.authUser!, fullName: updated.fullName });
       return { user: { ...request.authUser!, fullName: updated.fullName }, profile };
+    }
+  );
+
+  // Permanently delete the signed-in member account (confirmed by email or mobile number)
+  app.delete(
+    '/api/v1/auth/profile',
+    {
+      preHandler: [guards.authenticate],
+      schema: {
+        tags: ['Authentication'],
+        summary: 'Permanently delete the authenticated member account from the database',
+      },
+    },
+    async (request, reply) => {
+      const parsed = deleteAccountSchema.safeParse(request.body);
+      if (!parsed.success) {
+        return reply.code(400).send({
+          error: 'ValidationError',
+          message:
+            parsed.error.issues[0]?.message ||
+            'Enter your email address or 10-digit mobile number to confirm.',
+        });
+      }
+
+      const email = request.authUser!.email.toLowerCase();
+      const user = await prisma.user.findUnique({
+        where: { email },
+        include: {
+          profile: { select: { phone: true, resumeUrl: true } },
+          role: { include: { rolePermissions: { select: { id: true } } } },
+        },
+      });
+
+      if (!user) {
+        return reply.code(404).send({
+          error: 'NotFound',
+          message: 'Account not found.',
+        });
+      }
+
+      const isAdminAccount =
+        user.role.code === 'super_admin' ||
+        (user.role.code !== 'member' &&
+          user.role.code !== 'viewer' &&
+          user.role.rolePermissions.length > 0);
+
+      if (isAdminAccount) {
+        return reply.code(403).send({
+          error: 'Forbidden',
+          message: 'Employee accounts cannot be deleted from the member profile page.',
+        });
+      }
+
+      const rawConfirm = parsed.data.confirmIdentifier.trim();
+      const matchesEmail = rawConfirm.toLowerCase() === user.email.toLowerCase();
+      const digitsConfirm = normalizePhoneDigits(rawConfirm);
+      const matchesPhone = Boolean(
+        user.profile?.phone &&
+          digitsConfirm &&
+          normalizePhoneDigits(user.profile.phone) === digitsConfirm
+      );
+
+      if (!matchesEmail && !matchesPhone) {
+        return reply.code(400).send({
+          error: 'ConfirmationMismatch',
+          message: 'Please enter your registered email address or 10-digit mobile number exactly.',
+        });
+      }
+
+      // Best-effort cleanup of uploaded profile resume file
+      if (user.profile?.resumeUrl && user.profile.resumeUrl.startsWith('/uploads/resumes/')) {
+        const resumeFile = path.basename(user.profile.resumeUrl);
+        await fs.unlink(path.join(config.uploadDir, 'resumes', resumeFile)).catch(() => {});
+      }
+
+      // Delete permanently by unique email (cascades user_profiles & password_reset_otps)
+      await prisma.user.delete({ where: { email: user.email } });
+
+      clearFailedLogin(user.email.toLowerCase());
+      invalidateAuthUserCache();
+
+      void recordAuditLog(prisma, {
+        actorUserId: null,
+        action: 'auth.account_deleted_by_user',
+        entityType: 'user',
+        entityId: null,
+        metadata: {
+          email: user.email,
+          phone: user.profile?.phone || null,
+        },
+        request,
+      }).catch(() => {});
+
+      reply.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+      reply.clearCookie(CSRF_COOKIE_NAME, { path: '/' });
+
+      return {
+        success: true,
+        message: 'Your account has been permanently deleted.',
+      };
     }
   );
 
