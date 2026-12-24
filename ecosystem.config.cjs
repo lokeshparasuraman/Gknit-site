@@ -37,6 +37,8 @@ function loadRootEnv() {
     }
     if (key) vars[key] = val;
   }
+  // PM2 always runs production builds; ignore NODE_ENV=development in .env
+  vars.NODE_ENV = 'production';
   return vars;
 }
 
